@@ -1,4 +1,5 @@
 ---
+import AdsterraPreview from "../../components/AdsterraPreview.astro";
 import Layout from '../../layouts/Layout.astro';
 import CalculatorCard from '../../components/CalculatorCard.astro';
 import { calculators } from '../../data/calculators.js';
@@ -12,6 +13,7 @@ export function getStaticPaths() {
 
 const { calculator } = Astro.props;
 const content = calculatorContent[calculator.slug];
+const isSalesTax = calculator.slug === 'sales-tax-calculator';
 if (!content) throw new Error(`Missing page content for ${calculator.slug}`);
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -21,6 +23,7 @@ const related = (cluster
   : calculators.filter((item) => item.category === calculator.category && item.slug !== calculator.slug)
 ).slice(0, 6);
 const canonical = absoluteSiteUrl(`/calculators/${calculator.slug}/`);
+const clusterPath = cluster ? `${base}topics/${cluster.id}/` : null;
 const schema = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -38,7 +41,8 @@ const schema = {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteSiteUrl(base) },
-        { '@type': 'ListItem', position: 2, name: calculator.title, item: canonical }
+        ...(cluster ? [{ '@type': 'ListItem', position: 2, name: cluster.title, item: absoluteSiteUrl(clusterPath) }] : []),
+        { '@type': 'ListItem', position: cluster ? 3 : 2, name: calculator.title, item: canonical }
       ]
     },
     {
@@ -56,11 +60,12 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
 <Layout title={content.title} description={content.description}>
   <script type="application/ld+json" set:html={jsonLd} />
   <section class="tool-hero">
-    <a href={base}>← All calculators</a>
+    <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href={base}>All calculators</a>{cluster && <><span aria-hidden="true"> / </span><a href={clusterPath}>{cluster.title}</a></>}<span aria-hidden="true"> / </span><span aria-current="page">{calculator.title}</span></nav>
     <span class="category">{calculator.category}</span>
     <h1>{content.h1}</h1>
     <p>{content.description}</p>
   </section>
+  <AdsterraPreview position="top" />
   <section class="tool-layout">
     <form class="calculator" data-slug={calculator.slug}>
       <div class="form-heading"><span class="calc-icon">{calculator.icon}</span><h2>Enter your details</h2></div>
@@ -69,7 +74,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
           {label}
           <div class="input-wrap">
             {type === 'select' ? (
-              <select name={name}>
+              <select name={name} aria-describedby={isSalesTax && name === 'preset' ? 'sales-tax-rate-note' : undefined}>
                 {(fieldOptions || calculator.options).map(([optionValue, optionLabel]) => <option value={optionValue} selected={String(optionValue) === String(value)}>{optionLabel}</option>)}
               </select>
             ) : (
@@ -79,6 +84,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
           </div>
         </label>
       ))}
+      {isSalesTax && <p class="category-note" id="sales-tax-rate-note">State presets use statewide rates only. If your receipt includes city or county tax, choose “Use the percent I type” and enter the combined rate.</p>}
       <button class="button" type="submit">Calculate</button>
     </form>
     <aside class="result" aria-live="polite">
@@ -87,6 +93,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
       <div id="result-details"><p>Your result and helpful details will appear here.</p></div>
     </aside>
   </section>
+  <AdsterraPreview position="bottom" />
   <article class="article">
     {content.intro.map((paragraph) => <p>{paragraph}</p>)}
     <h2>How to use this calculator</h2>
@@ -182,20 +189,20 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
   <script>
     import { calculateForPage, claimCalculation, isLatestCalculation, releaseCalculation } from '../../lib/client-calculate.js';
     const form = document.querySelector('.calculator');
+    const headline = document.querySelector('#result-headline');
+    const details = document.querySelector('#result-details');
     const calcState = { calculation: 0, inFlightKey: '' };
+    const write = (lines) => {
+      details.replaceChildren();
+      for (const line of lines) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = line;
+        details.appendChild(paragraph);
+      }
+    };
     const show = async (values) => {
       const ticket = claimCalculation(calcState, values);
       if (!ticket) return;
-      const headline = document.querySelector('#result-headline');
-      const details = document.querySelector('#result-details');
-      const write = (lines) => {
-        details.replaceChildren();
-        for (const line of lines) {
-          const paragraph = document.createElement('p');
-          paragraph.textContent = line;
-          details.appendChild(paragraph);
-        }
-      };
       try {
         const result = await calculateForPage(form.dataset.slug, values);
         if (!isLatestCalculation(calcState, ticket)) return;
@@ -209,6 +216,32 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
         releaseCalculation(calcState, ticket);
       }
     };
+    if (form?.dataset.slug === 'sales-tax-calculator') {
+      const preset = form.querySelector('select[name="preset"]');
+      const rate = form.querySelector('input[name="rate"]');
+      const syncRate = () => {
+        const useTypedRate = preset.value === 'custom';
+        rate.disabled = !useTypedRate;
+        rate.required = useTypedRate;
+      };
+      const markResultStale = () => {
+        if (calcState.calculation === 0) return;
+        // An in-flight result should not overwrite the notice after an edit.
+        calcState.calculation += 1;
+        calcState.inFlightKey = '';
+        if (headline.textContent !== 'Inputs changed') {
+          headline.textContent = 'Inputs changed';
+          write(['Select Calculate to update your result.']);
+        }
+      };
+      const onEdit = () => {
+        syncRate();
+        markResultStale();
+      };
+      syncRate();
+      form.addEventListener('input', onEdit);
+      form.addEventListener('change', onEdit);
+    }
     const params = new URLSearchParams(location.search);
     if (form?.dataset.slug === 'england-stamp-duty-calculator') {
       const price = params.get('price');
