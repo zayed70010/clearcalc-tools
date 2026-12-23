@@ -49,7 +49,9 @@ test('a fresh visit sends one page view before any click, and rejection stops la
   const server = await startStaticServer(async (pathname) => fixtureFile(pathname));
   try {
     const accepted = await openFromReferrer(browser, server.origin);
-    await accepted.page.waitForRequest(
+    // The local vendor fixture may have already emitted its request before the
+    // consent selector becomes visible. Check recorded requests first.
+    if (!countEvent(accepted.requests, 'page_view')) await accepted.page.waitForRequest(
       (request) => request.url().includes('/g/collect') && request.url().includes('en=page_view'),
       { timeout: 20000 }
     );
@@ -103,7 +105,7 @@ test('a leftover opt-in marker still sends one page view before any click', { ti
     const requests = trackRequests(page);
     const dirty = `${server.origin}/auto.html?price=864213579&utm_source=newsletter&utm_medium=email&utm_campaign=spring-2026&utm_term=term-secret-qq7&gclid=CLICK-SECRET-QQ7#secret-fragment-qq7`;
     await page.goto(dirty, { waitUntil: 'domcontentloaded' });
-    await page.waitForRequest(
+    if (!countEvent(requests, 'page_view')) await page.waitForRequest(
       (request) => request.url().includes('/g/collect') && request.url().includes('en=page_view'),
       { timeout: 20000 }
     );

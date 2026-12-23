@@ -68,7 +68,12 @@ test('built site keeps calculator behavior and gates one analytics page view', {
     const page = await context.newPage();
     const requests = trackRequests(page);
     const dirty = '/calculators/england-stamp-duty-calculator/?price=864213579&buyer=2&utm_source=newsletter&utm_medium=email&utm_campaign=spring-2026&utm_term=term-secret-qq7&gclid=CLICK-SECRET-QQ7&income=wage-secret-qq7#secret-fragment-qq7';
-    await page.goto(`${server.origin}/privacy-policy/?referrer-secret-qq7=1#frag`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${server.origin}/privacy-policy/?referrer-secret-qq7=1#frag`, { waitUntil: 'networkidle0' });
+    // The referrer is itself a real page in the built site and legitimately sends
+    // one sanitized initial view. Scope the calculator assertion to its navigation.
+    assert.equal(countEvent(requests, 'page_view'), 1, explainHits(requests));
+    assertNoSecrets(assert, requests, SECRETS);
+    requests.splice(0);
     await page.evaluate((next) => { window.location.href = next; }, dirty);
     await page.waitForSelector('#analytics-accept', { visible: true, timeout: 20000 });
     await page.waitForFunction(() => {

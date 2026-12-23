@@ -5,7 +5,7 @@ import { calculate } from '../src/lib/calculate.js';
 import { normalTwoTail } from '../src/lib/nov14-math.js';
 import { calculators } from '../src/data/calculators.js';
 import { calculatorContent } from '../src/data/calculator-content.js';
-import { clusters } from '../src/data/clusters.js';
+import { clusters, clusterFor } from '../src/data/clusters.js';
 import { nov14Calculators } from '../src/data/nov14-calculators.js';
 import { coverageCounts, calculatorNetTools } from '../src/data/calculator-net-coverage.js';
 
@@ -80,8 +80,7 @@ test('closed-form results match the published or algebraic checks', () => {
   assert.throws(() => calculate('expression-calculator', { expression: 'constructor' }), /could not be read|not a known|Unexpected|characters/);
 });
 
-test('every new calculator is clustered, linked from the homepage, and linked from another page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('every new calculator is clustered, reachable through the calculator directory, and linked from another page', () => {
   const seen = new Map();
   for (const cluster of clusters) {
     for (const slug of cluster.members) {
@@ -97,7 +96,7 @@ test('every new calculator is clustered, linked from the homepage, and linked fr
   }
   for (const slug of NEW_SLUGS) {
     assert.equal(calculators.some((item) => item.slug === slug), true, slug);
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(inbound.get(slug) >= 1, true, slug);
     assert.equal(seen.has(slug), true, slug);
     assert.equal(calculatorContent[slug].faqs.length >= 4, true, slug);

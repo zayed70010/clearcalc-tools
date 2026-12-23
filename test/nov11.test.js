@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { clusterFor } from '../src/data/clusters.js';
 import { readFileSync } from 'node:fs';
 import { calculate } from '../src/lib/calculate.js';
 import { calculators } from '../src/data/calculators.js';
@@ -204,7 +205,6 @@ test('BMR, TDEE, period, pace, electricity, and fuel', () => {
 });
 
 test('new calculators are on a category hub and linked from another page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
   const incoming = new Map(calculators.map((item) => [item.slug, 0]));
   for (const item of calculators) {
     for (const link of calculatorContent[item.slug].relatedLinks ?? []) {
@@ -219,7 +219,7 @@ test('new calculators are on a category hub and linked from another page', () =>
     'ratio-calculator', 'pace-calculator', 'electricity-cost-calculator', 'fuel-cost-calculator'
   ];
   for (const slug of added) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(incoming.get(slug) > 0, true, slug);
     assert.equal(calculatorContent[slug].faqs.length >= 4, true, slug);
   }

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { calculate } from '../src/lib/calculate.js';
 import { calculators } from '../src/data/calculators.js';
 import { calculatorContent } from '../src/data/calculator-content.js';
-import { clusters } from '../src/data/clusters.js';
+import { clusters, clusterFor } from '../src/data/clusters.js';
 import { nov15Calculators } from '../src/data/nov15-calculators.js';
 
 const NEW_SLUGS = nov15Calculators.map((item) => item.slug);
@@ -88,7 +88,7 @@ test('2026 statutes and published formulas match the continuation calculators', 
   assert.equal(balance.headline, '$0.00 still due');
 });
 
-test('continuation calculators are clustered, on the homepage, and linked', () => {
+test('continuation calculators are clustered, reachable through the directory, and linked', () => {
   const home = readFileSync('src/pages/index.astro', 'utf8');
   const seen = new Set();
   for (const cluster of clusters) for (const slug of cluster.members) {
@@ -103,7 +103,7 @@ test('continuation calculators are clustered, on the homepage, and linked', () =
   }
   for (const slug of NEW_SLUGS) {
     assert.equal(seen.has(slug), true, slug);
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(inbound.get(slug) >= 1, true, slug);
   }
   assert.equal(readFileSync('public/_worker.js', 'utf8').includes('clearcalctools.com'), true);

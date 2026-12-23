@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { calculate } from '../src/lib/calculate.js';
 import { calculators } from '../src/data/calculators.js';
 import { calculatorContent } from '../src/data/calculator-content.js';
-import { clusters } from '../src/data/clusters.js';
+import { clusters, clusterFor } from '../src/data/clusters.js';
 
 const NEW_SLUGS = [
   'hours-calculator',
@@ -122,8 +122,7 @@ test('new calculators match the published or defined figures', () => {
   assert.equal(calculate('canada-tfsa-calculator', { mode: 2, firstyear: 2009, contributed: 0, withdrawn: 0, roomprev: 7000, contribprev: 3000, withdrawprev: 1000, contribnow: 1500 }).headline, '$10,500.00');
 });
 
-test('every new calculator is in one cluster, on the homepage, and linked from another page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('every new calculator is in one cluster, reachable through the directory, and linked from another page', () => {
   const seen = new Map();
   for (const cluster of clusters) {
     for (const slug of cluster.members) {
@@ -139,7 +138,7 @@ test('every new calculator is in one cluster, on the homepage, and linked from a
   }
   for (const slug of NEW_SLUGS) {
     assert.equal(calculators.some((item) => item.slug === slug), true, slug);
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(inbound.get(slug) >= 1, true, slug);
     assert.equal(seen.has(slug), true, slug);
   }

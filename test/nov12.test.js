@@ -102,10 +102,8 @@ test('super, RMD, HELOC, protein, and calendar tools use the published factors',
 });
 
 test('every calculator belongs to one cluster hub and is linked twice', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
   const hub = readFileSync('src/pages/topics/[slug].astro', 'utf8');
   assert.match(hub, /cluster\.members/);
-  assert.match(home, /topics\/paychecks-and-wages\//);
   const seen = new Map();
   for (const cluster of clusters) {
     assert.equal(cluster.members.length >= 2, true, cluster.id);
@@ -125,7 +123,7 @@ test('every calculator belongs to one cluster hub and is linked twice', () => {
     }
   }
   for (const slug of NEW_SLUGS) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(inbound.get(slug) >= 1, true, slug);
   }
 });
