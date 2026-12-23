@@ -1,4 +1,5 @@
 ---
+import AdsterraPreview from "../components/AdsterraPreview.astro";
 import Layout from '../layouts/Layout.astro';
 import { calculators } from '../data/calculators.js';
 
@@ -9,6 +10,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   title="About ClearCalc Tools"
   description="Zayed, an AI developer, builds ClearCalc: free no-login calculators for money, tax, home, health, dates, and conversions in the US, UK, Canada, and Australia."
 >
+  <AdsterraPreview position="top" />
   <section class="legal">
     <p class="eyebrow">About</p>
     <h1>About ClearCalc</h1>
@@ -23,4 +25,5 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <h2>If something is wrong</h2>
     <p>If a result looks off, or you want a calculator that is not here yet, email me at <a href="mailto:zayed70010@gmail.com">zayed70010@gmail.com</a>. Name the page, the numbers you entered, and what you expected. The <a href={`${base}contact/`}>contact page</a> has the same address, including notes about partnerships.</p>
   </section>
+  <AdsterraPreview position="bottom" />
 </Layout>
