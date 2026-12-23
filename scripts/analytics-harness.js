@@ -32,14 +32,38 @@ export function chromeExecutable() {
 
 const ADSENSE_LOADER = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js';
 
+// Deterministic vendor fixture. Never transmit test hits to the user's GA property
+// or request real ads. The app still has to queue and sanitize the measurement
+// fields, allow a single event and stop collection on withdrawal.
+const GTAG_FIXTURE = `(() => {
+  const layer = window.dataLayer || [];
+  const send = (args) => {
+    const [command, event, fields = {}] = Array.from(args);
+    if (command !== 'event' || event !== 'page_view') return;
+    const url = new URL('https://www.google-analytics.com/g/collect');
+    url.searchParams.set('en', event);
+    if (fields.page_location) url.searchParams.set('dl', fields.page_location);
+    if (fields.page_referrer) url.searchParams.set('dr', fields.page_referrer);
+    void window.fetch(url.href, { mode: 'no-cors', keepalive: true });
+  };
+  for (const args of layer) send(args);
+  const push = layer.push.bind(layer);
+  layer.push = (...args) => { const length = push(...args); for (const item of args) send(item); return length; };
+})();`;
+
 async function abortAdsenseLoader(page) {
   await page.setRequestInterception(true);
   page.on('request', (request) => {
-    if (request.url().startsWith(ADSENSE_LOADER)) {
+    const url = new URL(request.url());
+    if (url.hostname === '127.0.0.1' || url.hostname === 'localhost' || url.protocol === 'data:' || url.protocol === 'about:') {
+      request.continue().catch(() => {});
+    } else if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') {
+      request.respond({status:200, contentType:'application/javascript', body:GTAG_FIXTURE}).catch(() => {});
+    } else if (url.hostname === 'www.google-analytics.com' && url.pathname === '/g/collect') {
+      request.respond({status:204, headers:{'Access-Control-Allow-Origin':'*'}}).catch(() => {});
+    } else {
       request.abort('blockedbyclient').catch(() => {});
-      return;
     }
-    request.continue().catch(() => {});
   });
   return page;
 }

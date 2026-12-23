@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { calculate } from '../src/lib/calculate.js';
 import { calculators } from '../src/data/calculators.js';
 import { calculatorContent } from '../src/data/calculator-content.js';
-import { clusters } from '../src/data/clusters.js';
+import { clusters, clusterFor } from '../src/data/clusters.js';
 import { daily19Calculators } from '../src/data/daily19-calculators.js';
 
 const NEW_SLUGS = daily19Calculators.map((item) => item.slug);
@@ -86,8 +85,7 @@ test('self-employment tax, APY, ISA room, mileage, and the other new formulas ma
   assert.throws(() => calculate('factorial-calculator', { n: 1.5 }), /whole number/);
 });
 
-test('19 November tools are clustered once, linked, and named on the homepage', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('19 November tools are clustered once, linked, and named reachable through the directory', () => {
   const seen = new Set();
   for (const cluster of clusters) for (const slug of cluster.members) {
     assert.equal(seen.has(slug), false, slug);
@@ -101,7 +99,7 @@ test('19 November tools are clustered once, linked, and named on the homepage', 
   }
   for (const slug of NEW_SLUGS) {
     assert.equal(seen.has(slug), true, slug);
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(inbound.get(slug) >= 1, true, slug);
     assert.equal(calculatorContent[slug].faqs.length >= 4 && calculatorContent[slug].faqs.length <= 10, true, slug);
   }

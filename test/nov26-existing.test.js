@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { clusterFor } from '../src/data/clusters.js';
 import { calculate } from '../src/lib/calculate.js';
 import { calculateForPage } from '../src/lib/client-calculate.js';
 import { calculatorContent, contentWordCount } from '../src/data/calculator-content.js';
@@ -141,8 +141,7 @@ test('fuel cost shows per-mile cost and litre-to-gallon prices without a live qu
   assert.match(fuel.limits.join(' '), /not a driving distance/i);
   assert.equal(fuel.relatedLinks.some((link) => link.slug === 'gas-mileage-calculator'), true);
   assert.equal(fuel.sources.some((source) => source.href.includes('legislation.gov.uk')), true);
-  const home = readFileSync('src/pages/index.astro', 'utf8');
-  for (const slug of pages) assert.match(home, new RegExp(`calculators/${slug}/`));
+  for (const slug of pages) assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
 });
 
 test('the browser entry matches the server result on the four pages', async () => {

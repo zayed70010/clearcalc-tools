@@ -1133,7 +1133,7 @@ export const nov12RestContent = {
     formula: 'Find the ENERGY STAR row for the floor area\nIf heavily shaded, multiply by 0.9\nIf very sunny, multiply by 1.1\nIf the room is a kitchen, add 4,000 BTU/h\nAdd 600 BTU/h for each person beyond two\nThe chart assumes an 8-foot ceiling and stops at 2,000 square feet',
     formulaNotes: [
       'The rows are 100–150 at 5,000, 150–250 at 6,000, 250–300 at 7,000, 300–350 at 8,000, 350–400 at 9,000, 400–450 at 10,000, 450–550 at 12,000, 550–700 at 14,000, 700–1,000 at 18,000, 1,000–1,200 at 21,000, 1,200–1,400 at 23,000, 1,400–1,500 at 24,000, and 1,500–2,000 at 30,000.',
-      'A boundary belongs to the higher row. 300 square feet is 8,000 BTU/h on the chart. 250 square feet is 6,000.'
+      'At a shared boundary, use the row that starts there: 250 sq ft is 7,000 BTU/h and 300 sq ft is 8,000 BTU/h, before adjustments.'
     ],
     examplesHeading: 'Worked air-conditioner size examples',
     samples: [

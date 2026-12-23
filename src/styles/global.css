@@ -41,3 +41,5 @@ html.analytics-consent-known #analytics-consent{display:none !important}
 @media print{
   .analytics-consent,footer .analytics-choice{display:none !important}
 }
+
+.tool-breadcrumb{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.35rem;font-size:.88rem;color:var(--muted);margin:0 0 .65rem}.tool-breadcrumb a{color:var(--green);text-underline-offset:.2em}.tool-breadcrumb [aria-current=page]{overflow-wrap:anywhere}

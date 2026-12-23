@@ -63,7 +63,7 @@ salesBase.h1 = 'Sales Tax Calculator by State';
 salesBase.description = 'Sales tax calculator by state for 2026. Add tax to a price or reverse sales tax to find the price before tax. $100 at 8.25% is $108.25. The table lists the 1 July 2026 statewide base rate for all 50 states and the District of Columbia. Local rates add on top.';
 salesBase.table = {
   heading: 'Statewide sales tax on $100',
-  caption: 'The first row uses a typed 8.25% rate. Every other row is what this calculator displays for a $100 price before tax at the 1 July 2026 statewide rate from the Tax Foundation state-rate column, with Minnesota kept at 6.875%, Missouri at 4.225%, and New Jersey at 6.625%. Local city and county rates are not included. California 7.25%, Utah 6.10%, and Virginia 5.30% already include the statewide local add-on those states require.',
+  caption: 'The first row uses a typed 8.25% rate. Every other row is what this calculator displays for a $100 price before tax at the 1 July 2026 statewide rate from the Tax Foundation state-rate column, with Minnesota kept at 6.875%, Missouri at 4.225%, New Jersey at 6.625%, and New Mexico at its 4.875% state gross receipts tax base. Local city and county rates are not included. California 7.25%, Utah 6.10%, and Virginia 5.30% already include the statewide local add-on those states require.',
   headers: ['Rate source', 'Statewide rate', 'Tax on $100', 'Total', 'Tax as a share of the total'],
   rows: salesRows
 };

@@ -37,7 +37,7 @@ export const SALES_TAX_PRESETS = [
   ['NV', 'Nevada', 6.85],
   ['NH', 'New Hampshire', 0],
   ['NJ', 'New Jersey', 6.625],
-  ['NM', 'New Mexico', 4.88],
+  ['NM', 'New Mexico', 4.875],
   ['NY', 'New York', 4],
   ['NC', 'North Carolina', 4.75],
   ['ND', 'North Dakota', 5],

@@ -5,7 +5,7 @@ import { calculate } from '../src/lib/calculate.js';
 import { regularizedBeta } from '../src/lib/daily15.js';
 import { calculators } from '../src/data/calculators.js';
 import { calculatorContent } from '../src/data/calculator-content.js';
-import { clusters } from '../src/data/clusters.js';
+import { clusters, clusterFor } from '../src/data/clusters.js';
 import { daily15Calculators } from '../src/data/daily15-calculators.js';
 
 const NEW_SLUGS = daily15Calculators.map((item) => item.slug);
@@ -72,7 +72,7 @@ test('HELP, Inheritance Tax, and the non-tax tools match known values', () => {
   assert.match(calculatorContent['south-carolina-paycheck-calculator'].disclaimer, /not the pre-Act/);
 });
 
-test('15 November tools are clustered, linked, and on the homepage', () => {
+test('15 November tools are clustered, linked, and reachable through the directory', () => {
   const home = readFileSync('src/pages/index.astro', 'utf8');
   const seen = new Set();
   for (const cluster of clusters) for (const slug of cluster.members) {
@@ -87,7 +87,7 @@ test('15 November tools are clustered, linked, and on the homepage', () => {
   }
   for (const slug of NEW_SLUGS) {
     assert.equal(seen.has(slug), true, slug);
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.equal(inbound.get(slug) >= 1, true, slug);
     assert.equal(calculatorContent[slug].faqs.length >= 4 && calculatorContent[slug].faqs.length <= 10, true, slug);
   }

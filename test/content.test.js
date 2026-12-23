@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { clusterFor } from '../src/data/clusters.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { calculators } from '../src/data/calculators.js';
 import { calculatorContent, contentWordCount } from '../src/data/calculator-content.js';
@@ -32,9 +33,8 @@ test('every calculator has unique long-form page content', () => {
   }
 });
 
-test('take-home pay page is linked from the homepage and two finance pages', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
-  assert.match(home, /calculators\/uk-take-home-pay-calculator\//);
+test('take-home pay page is reachable through the calculator directory and two finance pages', () => {
+  assert.ok(clusterFor('uk-take-home-pay-calculator'));
   for (const slug of ['loan-calculator', 'mortgage-calculator']) {
     const links = calculatorContent[slug].relatedLinks.map((link) => link.slug);
     assert.equal(links.includes('uk-take-home-pay-calculator'), true, slug);
@@ -45,8 +45,7 @@ test('take-home pay page is linked from the homepage and two finance pages', () 
   assert.equal(takeHome.faqs.length, 6);
 });
 
-test('new long-tail calculators are linked from the homepage', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('new long-tail calculators are reachable through the calculator directory', () => {
   for (const slug of [
     'washington-paycheck-calculator',
     'british-columbia-take-home-pay-calculator',
@@ -54,7 +53,7 @@ test('new long-tail calculators are linked from the homepage', () => {
     'final-exam-grade-calculator',
     'concrete-slab-calculator'
   ]) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
   }
   assert.equal(
@@ -75,8 +74,7 @@ test('new long-tail calculators are linked from the homepage', () => {
   );
 });
 
-test('five search calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five search calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['new-york-paycheck-calculator', 'california-paycheck-calculator'],
     ['alberta-take-home-pay-calculator', 'ontario-take-home-pay-calculator'],
@@ -85,7 +83,7 @@ test('five search calculators are linked from the homepage and a related page', 
     ['room-paint-calculator', 'concrete-slab-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -100,8 +98,7 @@ test('five search calculators are linked from the homepage and a related page', 
   );
 });
 
-test('five long-tail calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five long-tail calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['illinois-paycheck-calculator', 'texas-paycheck-calculator'],
     ['manitoba-take-home-pay-calculator', 'alberta-take-home-pay-calculator'],
@@ -110,7 +107,7 @@ test('five long-tail calculators are linked from the homepage and a related page
     ['mulch-calculator', 'concrete-slab-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -122,8 +119,7 @@ test('five long-tail calculators are linked from the homepage and a related page
   assert.match(calculatorContent['concrete-slab-calculator'].howItWorks.at(-1), /mulch/);
 });
 
-test('five growth calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five growth calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['pennsylvania-paycheck-calculator', 'illinois-paycheck-calculator'],
     ['saskatchewan-take-home-pay-calculator', 'manitoba-take-home-pay-calculator'],
@@ -132,7 +128,7 @@ test('five growth calculators are linked from the homepage and a related page', 
     ['gravel-calculator', 'mulch-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -152,8 +148,7 @@ test('five growth calculators are linked from the homepage and a related page', 
   assert.match(calculatorContent['uk-working-days-calculator'].table.rows[1][2], /253/);
 });
 
-test('five daily calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five daily calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['ohio-paycheck-calculator', 'pennsylvania-paycheck-calculator'],
     ['nova-scotia-take-home-pay-calculator', 'saskatchewan-take-home-pay-calculator'],
@@ -162,7 +157,7 @@ test('five daily calculators are linked from the homepage and a related page', (
     ['5k-pace-calculator', 'calorie-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -180,8 +175,7 @@ test('five daily calculators are linked from the homepage and a related page', (
   assert.match(calculatorContent['5k-pace-calculator'].table.rows[0][2], /8:02\.8/);
 });
 
-test('five wave calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five wave calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['michigan-paycheck-calculator', 'ohio-paycheck-calculator'],
     ['new-brunswick-take-home-pay-calculator', 'nova-scotia-take-home-pay-calculator'],
@@ -190,7 +184,7 @@ test('five wave calculators are linked from the homepage and a related page', ()
     ['fuel-economy-converter', 'length-converter']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -210,8 +204,7 @@ test('five wave calculators are linked from the homepage and a related page', ()
   assert.match(calculatorContent['fuel-economy-converter'].table.rows[0][3], /7\.84/);
 });
 
-test('five batch calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five batch calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['georgia-paycheck-calculator', 'michigan-paycheck-calculator'],
     ['north-carolina-paycheck-calculator', 'georgia-paycheck-calculator'],
@@ -220,7 +213,7 @@ test('five batch calculators are linked from the homepage and a related page', (
     ['square-footage-calculator', 'floor-tile-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -240,8 +233,7 @@ test('five batch calculators are linked from the homepage and a related page', (
   assert.match(calculatorContent['square-footage-calculator'].table.rows[0][1], /125\.00/);
 });
 
-test('five november calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five november calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['credit-card-payoff-calculator', 'loan-calculator'],
     ['house-affordability-calculator', 'mortgage-calculator'],
@@ -250,7 +242,7 @@ test('five november calculators are linked from the homepage and a related page'
     ['drywall-calculator', 'square-footage-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -272,8 +264,7 @@ test('five november calculators are linked from the homepage and a related page'
   assert.equal(mortgage.faqs.length >= 6, true);
 });
 
-test('five November calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five November calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['celsius-to-fahrenheit-calculator', 'length-converter'],
     ['sales-tax-calculator', 'percentage-calculator'],
@@ -282,7 +273,7 @@ test('five November calculators are linked from the homepage and a related page'
     ['south-australia-stamp-duty-calculator', 'western-australia-stamp-duty-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -310,8 +301,7 @@ test('five November calculators are linked from the homepage and a related page'
   );
 });
 
-test('five November 5 calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five November 5 calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['debt-to-income-ratio-calculator', 'house-affordability-calculator'],
     ['ideal-weight-calculator', 'calorie-calculator'],
@@ -320,7 +310,7 @@ test('five November 5 calculators are linked from the homepage and a related pag
     ['northwest-territories-take-home-pay-calculator', 'newfoundland-and-labrador-take-home-pay-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -349,8 +339,7 @@ test('five November 5 calculators are linked from the homepage and a related pag
   assert.equal(sales.relatedLinks.some((link) => link.slug === 'percentage-calculator'), true);
 });
 
-test('five November 6 calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('five November 6 calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['pregnancy-due-date-calculator', 'ideal-weight-calculator'],
     ['simple-interest-calculator', 'compound-interest-calculator'],
@@ -359,7 +348,7 @@ test('five November 6 calculators are linked from the homepage and a related pag
     ['act-stamp-duty-calculator', 'tasmania-stamp-duty-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -388,8 +377,7 @@ test('five November 6 calculators are linked from the homepage and a related pag
   }
 });
 
-test('ten November 7 calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('ten November 7 calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['car-payment-calculator', 'loan-calculator'],
     ['roi-calculator', 'simple-interest-calculator'],
@@ -403,7 +391,7 @@ test('ten November 7 calculators are linked from the homepage and a related page
     ['time-card-hours-calculator', 'overtime-pay-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -441,8 +429,7 @@ test('ten November 7 calculators are linked from the homepage and a related page
   );
 });
 
-test('ten November 9 calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('ten November 9 calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['inflation-calculator', 'compound-interest-calculator'],
     ['body-fat-calculator', 'bmi-calculator'],
@@ -456,7 +443,7 @@ test('ten November 9 calculators are linked from the homepage and a related page
     ['fence-calculator', 'concrete-slab-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -494,8 +481,7 @@ test('ten November 9 calculators are linked from the homepage and a related page
   assert.equal(compound.relatedLinks.some((link) => link.slug === 'inflation-calculator'), true);
 });
 
-test('ten November 10 calculators are linked from the homepage and a related page', () => {
-  const home = readFileSync('src/pages/index.astro', 'utf8');
+test('ten November 10 calculators are reachable through the calculator directory and a related page', () => {
   const links = [
     ['uk-vat-calculator', 'uk-take-home-pay-calculator'],
     ['savings-goal-calculator', 'compound-interest-calculator'],
@@ -509,7 +495,7 @@ test('ten November 10 calculators are linked from the homepage and a related pag
     ['australia-gst-calculator', 'australia-take-home-pay-calculator']
   ];
   for (const [slug, related] of links) {
-    assert.match(home, new RegExp(`calculators/${slug}/`));
+    assert.ok(clusterFor(slug), `Missing directory topic for ${slug}`);
     assert.ok(calculatorContent[slug], slug);
     assert.equal(
       calculatorContent[related].relatedLinks.some((link) => link.slug === slug),
@@ -529,9 +515,9 @@ test('ten November 10 calculators are linked from the homepage and a related pag
   assert.match(calculatorContent['sales-tax-calculator'].description, /8\.25%/);
   assert.match(calculatorContent['georgia-paycheck-calculator'].h1, /Take-Home Pay/);
   assert.match(calculatorContent['georgia-paycheck-calculator'].description, /4\.99%/);
-  assert.match(home, /calculators\/england-stamp-duty-calculator\//);
-  assert.match(home, /calculators\/scotland-lbtt-calculator\//);
-  assert.match(home, /calculators\/wales-land-transaction-tax-calculator\//);
+  assert.ok(clusterFor('england-stamp-duty-calculator'));
+  assert.ok(clusterFor('scotland-lbtt-calculator'));
+  assert.ok(clusterFor('wales-land-transaction-tax-calculator'));
 });
 
 test('length converter slug matches the page title', () => {

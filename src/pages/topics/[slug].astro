@@ -1,8 +1,10 @@
 ---
+import AdsterraPreview from "../../components/AdsterraPreview.astro";
 import Layout from '../../layouts/Layout.astro';
 import CalculatorCard from '../../components/CalculatorCard.astro';
 import { clusters } from '../../data/clusters.js';
 import { calculators } from '../../data/calculators.js';
+import { taxHubGroups } from '../../data/tax-hub-groups.js';
 
 export function getStaticPaths() {
   return clusters.map((cluster) => ({ params: { slug: cluster.id }, props: { cluster } }));
@@ -21,9 +23,11 @@ const description = `${cluster.title}. ${cluster.description} ${members.length} 
     <h1>{cluster.title}</h1>
     <p>{cluster.description} Every calculator in this cluster is listed below.</p>
   </section>
+  <AdsterraPreview position="top" />
   <section class="section">
-    <div class="card-grid">
-      {members.map((item) => <CalculatorCard item={item} />)}
-    </div>
+    {cluster.id === 'uk-canada-australia-tax' ? taxHubGroups(members).map((group) => (
+      <section class="category-section"><h2 class="category-title">{group.title}</h2><div class="card-grid">{group.items.map((item) => <CalculatorCard item={item} />)}</div></section>
+    )) : <div class="card-grid">{members.map((item) => <CalculatorCard item={item} />)}</div>}
   </section>
+  <AdsterraPreview position="bottom" />
 </Layout>
