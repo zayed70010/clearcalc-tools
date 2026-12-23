@@ -1,3 +1,4 @@
+import { applyDec23IntentContent } from './dec23-intent-content.js';
 import { extraCalculatorContent } from './extra-calculator-content.js';
 import { clusterCalculatorContent } from './cluster-calculator-content.js';
 import { searchCalculatorContent } from './search-calculator-content.js';
@@ -1581,6 +1582,7 @@ attachDaily15Links(calculatorContent);
 applyDaily19Deepening(calculatorContent);
 applyNov20PriorityContent(calculatorContent);
 applyNov26ExistingPages(calculatorContent);
+applyDec23IntentContent(calculatorContent);
 
 export function contentWordCount(entry) {
   const chunks = [

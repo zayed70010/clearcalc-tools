@@ -3,6 +3,7 @@ import { nov13Page as page, nov13Run as run } from './nov13-page.js';
 export const nov13ToolsA = {
   'hours-calculator': page({
     slug: 'hours-calculator',
+    repeatExamplesInExplanation: false,
     title: 'Hours Calculator: Time Between Two Clocks, or Add and Subtract | ClearCalc',
     h1: 'Hours Calculator',
     description: 'Hours calculator for the time between two clock times, including across midnight, and for adding or subtracting a duration. 09:15 to 17:45 is 8 hours 30 minutes. 22:30 plus 3 hours 45 minutes is 02:15.',

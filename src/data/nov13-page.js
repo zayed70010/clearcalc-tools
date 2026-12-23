@@ -15,7 +15,7 @@ export function nov13Page(spec) {
     howHeading: spec.howHeading,
     howItWorks: [
       ...spec.howItWorks,
-      runs.map((item) => `${item.title} produces the headline ${item.result.headline}. ${item.result.details.join(' ')}`).join(' ')
+      ...(spec.repeatExamplesInExplanation === false ? [] : [runs.map((item) => `${item.title} produces the headline ${item.result.headline}. ${item.result.details.join(' ')}`).join(' ')])
     ],
     formula: spec.formula,
     formulaNotes: spec.formulaNotes,
