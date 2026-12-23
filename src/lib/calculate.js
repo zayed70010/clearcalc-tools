@@ -394,7 +394,9 @@ function englandStampDutyResult(v) {
   if (residence !== 1 && residence !== 2) throw new Error('Choose a residence status');
   if (!period) throw new Error('Choose a completion period');
   const wantNonResident = residence === 2;
-  const surcharge = wantNonResident && period.nonResident ? 2 : 0;
+  // This calculator models residential freehold with no rent or linked transactions.
+  const meetsSurchargeMinimum = price >= 4_000_000;
+  const surcharge = wantNonResident && period.nonResident && meetsSurchargeMinimum ? 2 : 0;
   let duty;
   let rule;
   if (period.mode === 'slab') {
@@ -409,7 +411,7 @@ function englandStampDutyResult(v) {
         : 'Rates used: standard residential SDLT plus the 2 percentage point non-UK resident surcharge.')
       : `Rates used: standard residential SDLT for ${period.label}${surcharge === 0 ? '.' : ', plus the 2 percentage point non-UK resident surcharge.'}`;
     rule = standardRule;
-    if (buyer === 3 && period.extra > 0 && price >= 4_000_000) {
+    if (buyer === 3 && period.extra > 0 && meetsSurchargeMinimum) {
       bands = liftBands(period.standard, period.extra + surcharge);
       rule = periodId === 1
         ? (surcharge === 0
@@ -417,10 +419,7 @@ function englandStampDutyResult(v) {
           : 'Rates used: higher rates for an additional dwelling, plus the 2 percentage point non-UK resident surcharge.')
         : `Rates used: additional-dwelling rates for ${period.label}, ${period.extra} percentage points above the standard bands${surcharge === 0 ? '.' : ', plus the 2 percentage point non-UK resident surcharge.'}`;
     } else if (buyer === 3 && period.extra > 0) {
-      rule = surcharge === 0
-        ? 'The additional-dwelling higher rates are not applied under £40,000. Standard residential rates were used instead.'
-        : 'The additional-dwelling higher rates are not applied under £40,000. Standard residential rates plus the non-UK resident surcharge were used.';
-      if (periodId !== 1 && surcharge === 0) rule = `The additional-dwelling higher rates are not applied under £40,000. Standard rates for ${period.label} were used instead.`;
+      rule = `The additional-dwelling higher rates are not applied under £40,000. Standard residential rates for ${period.label} were used instead.`;
     } else if (buyer === 3 && period.extra === 0) {
       rule = `The additional-dwelling surcharge was not in force for ${period.label}. Standard rates were used. The 3 percentage point higher rates started on completions from 1 April 2016.`;
     } else if (buyer === 2 && period.ftb && price <= period.ftb.cap) {
@@ -448,7 +447,9 @@ function englandStampDutyResult(v) {
     ? 'Non-UK resident surcharge: not applied. The 2 percentage point surcharge started on 1 April 2021, after this period.'
     : surcharge === 2
       ? 'Non-UK resident surcharge: 2 percentage points on each band.'
-      : 'Non-UK resident surcharge: not applied.';
+      : wantNonResident && !meetsSurchargeMinimum
+        ? 'Non-UK resident surcharge: not applied. The price is below £40,000 for this rent-free freehold estimate.'
+        : 'Non-UK resident surcharge: not applied.';
   return {
     headline: gbp(duty),
     details: [

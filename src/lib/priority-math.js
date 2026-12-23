@@ -21,7 +21,9 @@ function salesTaxRate(preset, typedRate) {
     if (!Number.isFinite(typedRate) || typedRate < 0 || typedRate > 30) throw new Error('Enter a sales tax rate from 0 to 30 percent');
     return { rate: typedRate, note: 'Rate source: the percent you typed. It is not looked up from a state.' };
   }
-  const extra = preset === 'AK'
+  const extra = preset === 'NM'
+    ? ' This is the state gross receipts tax base; local rates are separate.'
+    : preset === 'AK'
     ? ' Alaska has no statewide sales tax, and many boroughs and cities still charge a local tax.'
     : preset === 'DE' || preset === 'MT' || preset === 'NH' || preset === 'OR'
       ? ` ${chosen.name} has no general statewide sales tax.`
