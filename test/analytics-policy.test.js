@@ -39,7 +39,7 @@ test('privacy policy describes the analytics choice and does not claim there is 
   assert.equal(privacy.includes('<script'), false);
   assert.match(privacy, /ca-pub-5883602323439295/);
   assert.equal(privacy.includes('approved or that it has started earning'), true);
-  assert.equal(existsSync('public/ads.txt'), false);
+  assert.equal(readFileSync('public/ads.txt', 'utf8'), 'google.com, pub-5883602323439295, DIRECT, f08c47fec0942fa0\n');
   assert.equal(existsSync('ads.txt'), false);
 });
 

@@ -39,7 +39,7 @@ test('legacy redirect preserves path/query and cannot point to another host',asy
     assert.equal(r.headers.get('location'),live+path);
   }
 });
-for (const [path,status] of [['/',200],['/sitemap-index.xml',200],['/privacy-policy/',200],['/ads.txt',404],[api+'/',404],['/missing',404]]) {
+for (const [path,status] of [['/',200],['/sitemap-index.xml',200],['/privacy-policy/',200],['/ads.txt',200],[api+'/',404],['/missing',404]]) {
   test('asset delegation and preview isolation: '+path,async () => {
     for(const origin of [live, preview, 'https://www.clearcalctools.com']) {
       const req = new Request(origin+path);
