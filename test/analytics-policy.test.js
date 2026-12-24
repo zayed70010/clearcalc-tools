@@ -5,7 +5,7 @@ import { CAMPAIGN_PARAMS, CONSENT_STORAGE_KEY, GA_PROPERTY_ID, MEASUREMENT_ID } 
 
 test('privacy policy describes the analytics choice and does not claim there is no analytics', () => {
   const privacy = readFileSync('src/pages/privacy-policy.astro', 'utf8');
-  assert.match(privacy, /Last updated: November 14, 2026/);
+  assert.match(privacy, /Last updated: December 24, 2026/);
   assert.match(privacy, /MEASUREMENT_ID/);
   assert.match(privacy, /GA_PROPERTY_ID/);
   assert.match(privacy, /CONSENT_STORAGE_KEY/);

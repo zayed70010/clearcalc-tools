@@ -52,7 +52,7 @@ test('built site keeps calculator behavior and gates one analytics page view', {
   assert.match(privacy, /564145027/);
   assert.match(privacy, /clearcalc-analytics-consent/);
   for (const name of CAMPAIGN_PARAMS) assert.match(privacy, new RegExp(name));
-  assert.match(privacy, /Last updated: November 14, 2026/);
+  assert.match(privacy, /Last updated: December 24, 2026/);
   assert.equal(privacy.includes('There is no Google Analytics'), false);
   const adsenseMeta = '<meta name="google-adsense-account" content="ca-pub-5883602323439295">';
   const adsenseLoader = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5883602323439295" crossorigin="anonymous"></script>';
