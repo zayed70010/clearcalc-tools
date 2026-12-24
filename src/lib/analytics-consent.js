@@ -344,7 +344,7 @@ export function bootAnalyticsConsent(view = globalThis) {
     deleteAnalyticsCookies(doc, view.location?.hostname);
   };
 
-  acceptButton.addEventListener('click', (event) => {
+  const acceptAnalytics = (event) => {
     event.preventDefault?.();
     const storage = storageOf(view);
     if (!writeConsent(storage, CONSENT_ACCEPTED)) {
@@ -354,15 +354,19 @@ export function bootAnalyticsConsent(view = globalThis) {
     enable();
     hide();
     announce('Analytics accepted. Page measurement can run in this browser. Calculator inputs are not sent.');
-  });
+  };
+  acceptButton.addEventListener('click', acceptAnalytics);
+  doc.getElementById('privacy-analytics-only')?.addEventListener('click', acceptAnalytics);
 
-  rejectButton.addEventListener('click', (event) => {
+  const rejectAnalytics = (event) => {
     event.preventDefault?.();
     writeConsent(storageOf(view), CONSENT_REJECTED);
     disable();
     hide();
     announce('Analytics rejected. Google Analytics will not run in this browser.');
-  });
+  };
+  rejectButton.addEventListener('click', rejectAnalytics);
+  doc.getElementById('privacy-ads-only')?.addEventListener('click', rejectAnalytics);
 
   reopen.addEventListener('click', () => {
     show();
