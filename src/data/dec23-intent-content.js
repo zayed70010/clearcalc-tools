@@ -17,12 +17,27 @@ export function applyDec23IntentContent(content) {
   const us = stamp.relatedLinks.findIndex((link) => link.slug === 'mortgage-calculator');
   if (mortgage > us && us !== -1) stamp.relatedLinks.splice(us, 0, ...stamp.relatedLinks.splice(mortgage, 1));
   const business = content['us-business-days-calculator'];
+  // The 2027 calendar has 12 observed dates, including New Year's Day 2028.
+  business.title = 'US Business Days Calculator (2026 & 2027) | ClearCalc';
+  business.description = 'Count weekdays between dates, excluding observed US federal holidays if needed. 2026 has 250 regular business days; 2027 has 249.';
+  business.intro.unshift('Planning a schedule for 2027? Enter 1 January through 31 December 2027. The year has 261 weekdays and 12 observed federal holiday dates, giving 249 business days. The extra observed date is Friday 31 December 2027 for New Year’s Day 2028, which falls on Saturday. Choose “Count every weekday” for 261. The regular 2026 count remains 250.');
+  business.examples.unshift({
+    title: '2027 business days and year-end holidays',
+    paragraphs: [
+      'The calendar dates include both ends. With regular observed holidays excluded, the 2027 total is 249 business days (365 calendar dates, 104 weekend days, 261 weekdays, 12 holidays). The official 2027 holiday calendar lists eleven named holidays; the 2028 calendar contributes an observed New Year’s Day on 31 December 2027.',
+      'From Thursday 30 December through Friday 31 December 2027, there is one business day when federal holidays are excluded and two weekdays when they are counted. The period 24 December 2027 alone is also zero business days because Christmas falls on Saturday 25 December. These are standard Monday-to-Friday federal dates, not a prediction about future one-time agency closures.'
+    ]
+  });
+  business.faqs.unshift({q:'How many US business days are in 2027?', a:'249 on the regular Monday-to-Friday federal calendar: 261 weekdays minus 12 observed dates, including the 2028 New Year holiday observed on Friday 31 December 2027. With holidays counted, there are 261 weekdays.'});
+  business.sources = [...(business.sources ?? []), {label:'U.S. Office of Personnel Management federal holidays (2027 and 2028 schedules)',href:'https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/',note:'Official observed dates, including the preceding Friday for a Saturday holiday.'}];
   const closure = 'The regular holiday calendar used here does not include one-time closures. Executive Order 14444 closed federal executive departments and agencies on 24 December 2026, with exceptions for offices that needed to remain open. If your office observed that closure, subtract one working day from any result that includes that date.';
   business.intro.push(closure);
-  business.examples[0].paragraphs.push('For a covered federal office that observed the separate 24 December executive closure, the regular 250-day estimate becomes 249.');
-  business.examples[2].paragraphs.push('For a covered office closed on 24 December, the 6-day regular-calendar estimate becomes 5. Other employers should use their own closure calendar.');
-  business.faqs[0].a += ' A covered federal office that observed the separate 24 December closure has 249 working days instead.';
+  business.examples[1].paragraphs.push('For a covered federal office that observed the separate 24 December executive closure, the regular 250-day estimate becomes 249.');
+  business.examples[3].paragraphs.push('For a covered office closed on 24 December, the 6-day regular-calendar estimate becomes 5. Other employers should use their own closure calendar.');
+  business.faqs[1].a += ' A covered federal office that observed the separate 24 December closure has 249 working days instead.';
   business.sources = [...(business.sources ?? []), {label:'White House Executive Order 14444 (11 December 2026)',href:'https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/',note:'Sections 1 and 2: one-time executive closure and exceptions.'}];
+  business.examples[2].paragraphs[1] = '23 November through 27 November 2026 has four business days on the federal calendar. Thanksgiving is Thursday 26 November; Friday 27 November is counted. Subtract one from the total if your employer also closes on Friday.';
+  business.faqs.find(faq => faq.q === 'Are state holidays or the Friday after Thanksgiving removed?').a = 'No. The regular federal dates are removed when selected. Subtract any additional qualifying weekday closures yourself, without subtracting a closure already removed by the calculator.';
   const georgia = content['georgia-paycheck-calculator'];
   georgia.intro[0] = georgia.intro[0].replace('Searchers asking for a Georgia paycheck or Georgia take-home pay want the cash left', 'Georgia take-home pay is the cash left');
   // Dec 24: remove repeated result prose and give readers a usable comparison.
