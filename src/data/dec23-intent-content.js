@@ -25,4 +25,14 @@ export function applyDec23IntentContent(content) {
   business.sources = [...(business.sources ?? []), {label:'White House Executive Order 14444 (11 December 2026)',href:'https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/',note:'Sections 1 and 2: one-time executive closure and exceptions.'}];
   const georgia = content['georgia-paycheck-calculator'];
   georgia.intro[0] = georgia.intro[0].replace('Searchers asking for a Georgia paycheck or Georgia take-home pay want the cash left', 'Georgia take-home pay is the cash left');
+  // Dec 24: remove repeated result prose and give readers a usable comparison.
+  const apy = content['apy-calculator'];
+  apy.howItWorks[2] = 'Compare advertised yields on the same starting balance and term, using the same assumptions about deposits, fees and rate changes. A 5% nominal rate compounded monthly yields 5.1162% APY, while a 5.10% rate compounded annually yields 5.1000% APY. On $1,000 held for one year, the monthly option earns $51.16 and the annual option earns $51.00: a difference of $0.16 before fees or tax. Even a small fee may reverse the comparison.';
+  apy.formulaNotes[1] = 'Enter 5 for 5%, not 0.05 (which represents 0.05%). A zero nominal rate produces zero APY for every frequency. The calculator accepts rates up to 100%; it does not guess whether a number was meant to be a percentage or a decimal.';
+  apy.examples[0].paragraphs = ['Twelve compounding periods turn a 5% nominal rate into a 5.1162% APY. Multiply $1,000 by the full yield to get $51.16 of interest and a $1,051.16 final balance.'];
+  apy.examples[1].paragraphs = ['With one compounding period, the 5% nominal rate equals 5.0000% APY. A $1,000 balance becomes $1,050.00. The monthly option in the preceding example returns $1.16 more.'];
+  apy.examples[2].paragraphs = ['Continuous compounding uses e^0.05 − 1, giving 5.1271% APY and a balance of $1,051.27 at one year. This is a mathematical limit, not a product a bank must offer.'];
+  const rent = content['rent-affordability-calculator'];
+  rent.examples[0].paragraphs[1] = 'There is no gap at the exact guideline. Raising rent by $1 puts the household $1 over it; lowering gross income by $1 reduces the guideline by $0.30. If utilities cost $150 extra, enter $1,950 as the total monthly housing cost against the same $6,000 income: that is 32.50%, or $150 over the guideline. The comparison helps you budget before signing a lease; it cannot tell you what a landlord will approve.';
+
 }

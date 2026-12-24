@@ -588,7 +588,7 @@ test('trust pages name Zayed, the contact address, and the advertising disclosur
   assert.equal(layout.includes('privacy/'), false);
   assert.equal(layout.split('adsbygoogle.js?client=ca-pub-5883602323439295').length - 1, 1);
   assert.equal(layout.split('googlesyndication.com').length - 1, 1);
-  assert.equal(existsSync('public/ads.txt'), false);
+  assert.equal(readFileSync('public/ads.txt', 'utf8'), 'google.com, pub-5883602323439295, DIRECT, f08c47fec0942fa0\n');
 
   const redirects = readFileSync('public/_redirects', 'utf8');
   assert.match(redirects, /^\/privacy\s+\/privacy-policy\/\s+301$/m);

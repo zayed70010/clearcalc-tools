@@ -37,8 +37,8 @@ test('built site keeps calculator behavior and gates one analytics page view', {
 }, async () => {
   assert.equal(distReady, true, 'dist/index.html and dist/_worker.js are required');
   assert.equal(readFileSync('dist/_worker.js', 'utf8'), readFileSync('public/_worker.js', 'utf8'));
-  assert.equal(existsSync('dist/ads.txt'), false);
-  assert.equal(existsSync('public/ads.txt'), false);
+  assert.equal(readFileSync('dist/ads.txt', 'utf8'), readFileSync('public/ads.txt', 'utf8'));
+  assert.equal(readFileSync('public/ads.txt', 'utf8'), 'google.com, pub-5883602323439295, DIRECT, f08c47fec0942fa0\n');
   const home = readFileSync('dist/index.html', 'utf8');
   const privacy = readFileSync('dist/privacy-policy/index.html', 'utf8');
   const stamp = readFileSync('dist/calculators/england-stamp-duty-calculator/index.html', 'utf8');

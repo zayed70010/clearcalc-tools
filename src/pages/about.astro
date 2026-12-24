@@ -20,6 +20,14 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <p>The library currently has {calculatorCount} calculators. Each one does a single job and shows the formula it uses, so you can see where the number came from.</p>
     <h2>How a calculator is built and checked</h2>
     <p>The formula runs in your browser, on the page you already have open. I test the formulas. A tax, duty, or paycheck page names the jurisdiction and the year it follows, and it lists what the estimate leaves out, such as a local tax, a credit, or a deduction the form does not ask for. When a rate or a rule comes from an official source, the page says so and uses that source where it can.</p>
+    <h2>How to check a result yourself</h2>
+    <p>Each calculator explains which inputs and units it expects, its calculation method, and what the result excludes. Start with a worked example, change one input at a time, and compare the result with your own figures before relying on an estimate.</p>
+    <ul>
+      <li><a href={`${base}calculators/sales-tax-calculator/`}>Sales tax</a>: compare the statewide rate with the actual combined city and county rate on a receipt. You can also reverse a total that already includes tax.</li>
+      <li><a href={`${base}calculators/hours-calculator/`}>Hours</a>: distinguish elapsed time from decimal hours for payroll and account for unpaid breaks.</li>
+      <li><a href={`${base}calculators/apy-calculator/`}>APY</a>: compare savings yields at the same starting balance and term before considering fees.</li>
+    </ul>
+    <p>Corrections are made in the open-source <a href="https://github.com/zayed70010/clearcalc-tools">ClearCalc project</a>. A recent correction fixed the treatment of purchases below the £40,000 residential Stamp Duty threshold for non-UK residents. We verify boundary cases as well as examples, so readers can see when an estimate changes instead of relying on a single default answer.</p>
     <h2>What a result is</h2>
     <p>A result is an estimate. It is not financial, tax, legal, or medical advice, and it is not a decision from a lender, a revenue office, or a clinician. A paycheck figure is not a pay stub. A health figure is not a diagnosis. If the number matters, compare it with the official source and with a qualified professional who has your actual facts. The <a href={`${base}terms/`}>terms and disclaimer</a> say the same thing in more detail.</p>
     <h2>If something is wrong</h2>
