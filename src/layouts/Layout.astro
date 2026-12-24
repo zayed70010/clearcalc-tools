@@ -5,6 +5,8 @@ const { title = 'ClearCalc Tools', description = 'Fast, free, and easy-to-use on
 const canonical = canonicalOverride === false ? null : absoluteSiteUrl(Astro.url.pathname);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const socialImage = absoluteSiteUrl('/og-image.png');
+const route = Astro.url.pathname.replace(/\/$/, '') || '/';
+const hasBannerAds = import.meta.env.CLEARCALC_ADSTERRA_PILOT === '1' && (route === '/' || route === '/about' || route.startsWith('/calculators/') || route.startsWith('/topics/'));
 ---
 <!doctype html>
 <html lang="en">
@@ -50,15 +52,16 @@ const socialImage = absoluteSiteUrl('/og-image.png');
       <nav aria-label="Main navigation"><a href={`${base}#calculators`}>Calculators</a><a href={`${base}about/`}>About</a></nav>
     </header>
     <main><slot /></main>
-    <footer><div><a class="brand footer-brand" href={base}>ClearCalc Tools</a><p>Useful answers, without the clutter.</p></div><nav aria-label="Footer"><a href={`${base}about/`}>About</a><a href={`${base}contact/`}>Contact</a><a href={`${base}privacy-policy/`}>Privacy Policy</a><a href={`${base}terms/`}>Terms</a><button type="button" class="analytics-choice" id="analytics-choices" aria-controls="analytics-consent" aria-expanded="false">Analytics choices</button></nav><small>© {new Date().getFullYear()} ClearCalc Tools</small></footer>
-    <div id="analytics-consent" class="analytics-consent" role="dialog" aria-modal="false" aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-copy">
+    <footer><div><a class="brand footer-brand" href={base}>ClearCalc Tools</a><p>Useful answers, without the clutter.</p></div><nav aria-label="Footer"><a href={`${base}about/`}>About</a><a href={`${base}contact/`}>Contact</a><a href={`${base}privacy-policy/`}>Privacy Policy</a><a href={`${base}terms/`}>Terms</a><button type="button" class="analytics-choice" id="analytics-choices" aria-controls="analytics-consent" aria-expanded="false">Privacy choices</button></nav><small>© {new Date().getFullYear()} ClearCalc Tools</small></footer>
+    <div id="analytics-consent" class:list={["analytics-consent", hasBannerAds && "privacy-with-ads"]} data-ads-choice={hasBannerAds ? "yes" : undefined} role="dialog" aria-modal="false" aria-labelledby="analytics-consent-title" aria-describedby="analytics-consent-copy">
       <div class="analytics-consent-copy">
-        <h2 id="analytics-consent-title">Analytics choice</h2>
-        <p id="analytics-consent-copy">This visit is measured with Google Analytics. Numbers you type into a calculator are not sent. You can turn this off. <a href="/privacy-policy/">Privacy policy</a></p>
+        <h2 id="analytics-consent-title">{hasBannerAds ? "Privacy and advertising choices" : "Analytics choice"}</h2>
+        <p id="analytics-consent-copy">{hasBannerAds ? "We use Google Analytics to measure visits and Adsterra to display ads. Ads may use cookies or device identifiers. Calculator inputs are not sent. Choose both, either, or neither; the calculators stay free." : "This visit is measured with Google Analytics. Numbers you type into a calculator are not sent. You can turn this off."} <a href="/privacy-policy/">Privacy policy</a></p>
       </div>
       <div class="analytics-consent-actions">
-        <button type="button" class="analytics-reject" id="analytics-reject">Reject analytics</button>
-        <button type="button" class="analytics-accept" id="analytics-accept">Accept analytics</button>
+        <button type="button" class="analytics-reject" id="analytics-reject">{hasBannerAds ? "Reject all" : "Reject analytics"}</button>
+        <button type="button" class="analytics-accept" id="analytics-accept">{hasBannerAds ? "Accept all" : "Accept analytics"}</button>
+        {hasBannerAds && <><button type="button" class="analytics-reject privacy-partial" id="privacy-analytics-only">Analytics only</button><button type="button" class="analytics-reject privacy-partial" id="privacy-ads-only">Ads only</button></>}
       </div>
     </div>
     <p id="analytics-consent-status" class="visually-hidden" aria-live="polite"></p>
