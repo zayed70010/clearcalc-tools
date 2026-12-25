@@ -174,7 +174,7 @@ function applyCanadaGst(entry) {
   entry.formula = 'GST or HST = round(price × rate ÷ 100) to the nearest cent\nTotal = price + tax\nPrice inside a total = round(total ÷ (1 + rate ÷ 100))\n2026 table, CRA rates on or after 1 April 2025:\nOntario 13% HST. Nova Scotia 14% HST. New Brunswick, Newfoundland and Labrador, and Prince Edward Island 15% HST.\nAlberta, British Columbia, Manitoba, Saskatchewan, the territories, and Quebec: 5% GST.\nBritish Columbia PST, Manitoba PST, and Saskatchewan PST are not added.\nQuebec: GST 5% of the price, QST 9.975% of the price before GST, each rounded to the cent.\nThe result stays in Canadian dollars. It is not a US-dollar conversion.';
   entry.formulaNotes = [
     'Nova Scotia’s decrease from 15% to 14% applies to GST/HST that becomes payable on or after 1 April 2025. This page uses 14% and says so. It does not ask for the invoice date, so a 2024 invoice can still be a different rate.',
-    'QST is calculated on the consideration before GST. Rounding GST and QST separately is why $100 becomes $114.98 rather than a single rounded 14.975%. The CRA table lists Quebec’s provincial rate as 9.975%.'
+    'QST is calculated on the consideration before GST. Revenu Québec permits either separate GST and QST calculations or a one-step calculation at 14.975%, with half cents rounded up. Both methods give $114.98 on $100. On $1.10, separate rounding gives $0.06 GST and $0.11 QST, for $1.27 total; the one-step method gives $1.26 total. This calculator uses separate rounding. In reverse it seeks the nearest reconstructed cent; a one-step receipt can differ, so use the receipt for the exact price and taxes.'
   ];
   entry.examplesHeading = 'Worked examples for the provinces people ask about';
   entry.examples = [
@@ -272,6 +272,11 @@ function applyCanadaGst(entry) {
       href: 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate.html',
       label: 'CRA, Charge and collect the GST/HST',
       note: 'Place-of-supply examples, including a Vancouver sale delivered in Ontario and a Manitoba sale delivered in Nova Scotia. Basic groceries are zero-rated. GST is calculated on the price without PST.'
+    },
+    {
+      href: 'https://www.revenuquebec.ca/en/businesses/consumption-taxes/gsthst-and-qst/collecting-gst-and-qst/calculating-the-taxes/',
+      label: 'Revenu Québec, Calculating the taxes',
+      note: 'Separate and combined GST/QST methods and the half-cent rounding rule.'
     },
     {
       href: 'https://www2.gov.bc.ca/gov/content/taxes/sales-taxes/pst/publications/small-business-guide',
@@ -464,7 +469,7 @@ function applyFuel(entry) {
       title: 'Cost of petrol in UK mpg and litres',
       paragraphs: [
         'Distance 200 miles, economy 40 UK mpg, price 1.45 per litre, pounds. The headline is £32.96. The trip uses 22.730 litres, which is 5.000 UK gallons and 6.005 US gallons. Cost per mile is £0.1648. Cost per kilometre is £0.1024. The £1.45 a litre restates as £5.4888 a US gallon and £6.5918 a UK gallon.',
-        'Thirty UK mpg on 300 miles would use fewer litres than 30 US mpg, because the UK gallon is larger. The fuel economy converter is the place to flip a bare mpg figure. This page then adds a distance and a price. Do not treat a UK petrol litre price as if it were a US gallon price.'
+        'At 30 UK mpg, a 300-mile trip uses 10 UK gallons (45.461 litres). At 30 US mpg, it uses 10 US gallons (37.854 litres). At the same £1.50 per litre that is £68.19 versus £56.78. The same numerical mpg means different fuel consumption because a UK gallon is larger. For the same actual fuel economy, 30 US mpg is about 36.03 UK mpg. The fuel economy converter is the place to flip a bare mpg figure. This page then adds a distance and a price. Do not treat a UK petrol litre price as if it were a US gallon price.'
       ]
     },
     {
