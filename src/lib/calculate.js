@@ -1542,8 +1542,8 @@ function hhmm(totalMinutes) {
 // a marginal slice. An eligible Home Buyer Concession Scheme transaction dated
 // on or after 1 July 2026 pays no duty, with no price cap and no income test.
 // Age, prior ownership, and the residence test are not checked. The concession
-// that applied before 1 July 2026, capped at $1,020,000 with a $35,238 maximum
-// reduction, is not used.
+// for 2025–26 had a $1,020,000 full-waiver threshold and $35,238 maximum
+// reduction (partial concession above the threshold); it is not used.
 const ACT_FLAT_THRESHOLD_CENTS = 145_500_000;
 
 function actPartsOfHundred(cents) {
@@ -3865,12 +3865,12 @@ export function calculate(slug, values) {
     const buyerNote = price === 0
       ? 'A dutiable value of zero has no conveyance duty. The buyer choice is not what zeroed the result.'
       : buyer === 3
-        ? 'Buyer: Home Buyer Concession Scheme, contract on or after 1 July 2026. Duty is $0.00 at any price. Age, the five-year prior-ownership test, and the one-year residence test are not checked. A contract before 1 July 2026 used a $1,020,000 cap and is not this result.'
+        ? 'Buyer: Home Buyer Concession Scheme, contract on or after 1 July 2026. Duty is $0.00 at any price. Age, the five-year prior-ownership test, and the one-year residence test are not checked. The 2025–26 concession had a $1,020,000 full-waiver threshold with partial concession above that amount, and is not this result.'
         : buyer === 2
           ? 'Buyer: not an eligible owner-occupier. Duty uses the higher non-owner-occupier scale. The Home Buyer Concession was not applied.'
           : 'Buyer: eligible owner-occupier scale, not the Home Buyer Concession. At least one buyer must live in the home for a year. That residence test is not checked. Duty is lower than the investor scale only up to $1,455,000.';
     const flatNote = price > ACT_FLAT_THRESHOLD_CENTS
-      ? 'The value is over $1,455,000, so duty is $4.54 per $100, or part of $100, of the whole dutiable value. The owner-occupier and investor scales use the same flat rate above that line.'
+      ? 'The value is over $1,455,000, so duty is $4.54 per $100 of the whole dutiable value, rounding up to the next $100 as in the official ACT estimator. The owner-occupier and investor scales use the same flat rate above that line.'
       : 'The value is not over $1,455,000, so the flat $4.54 rate on the whole price was not used.';
     return {
       headline: audCents(duty),
