@@ -31,9 +31,8 @@ jobs:
           sudo apt-get install -y wget
           wget -q -O /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
           sudo apt-get install -y /tmp/chrome.deb
-      - run: npm test
-      - run: npm run build
-      - run: REQUIRE_DIST=1 node --test test/analytics-dist.test.js
+      - run: CLEARCALC_ADSTERRA_PILOT=1 npm run build
+      - run: REQUIRE_DIST=1 npm test
       - name: Build GitHub Pages redirects to clearcalctools.com
         run: node scripts/build-github-redirects.mjs
       - name: Reject redirect pages that leave clearcalctools.com or include site content
