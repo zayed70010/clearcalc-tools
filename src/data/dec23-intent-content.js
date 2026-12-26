@@ -12,7 +12,7 @@ export function applyDec23IntentContent(content) {
   const example = stamp.intro.splice(2, 1)[0];
   stamp.intro.unshift(example);
   stamp.intro[3] = 'Use the completion-period menu for previous purchases. Under the 2018 standard rates, the listed prices below £1.5 million have the same main-home SDLT as under the current rates. For an additional dwelling the surcharge was 3 percentage points in 2018 and is 5 points under the default rate card. Scotland and Wales use separate land taxes.';
-  stamp.intro[2] = 'Choose standard, eligible first-time buyer or additional dwelling rates. The separate non-UK resident option adds the surcharge where it applies. The default example is a £450,000 main home purchased by a UK resident; select the completion period for historical rates.';
+  stamp.intro[2] = 'Choose standard, eligible first-time buyer or additional dwelling rates. The separate non-UK resident option adds the surcharge where it applies. The default example uses standard rates on a £450,000 purchase by a UK resident. If you still own your previous main home at the end of completion day, higher rates usually apply upfront. You may qualify to reclaim the extra tax after selling the old home within three years, subject to HMRC’s rules. This calculator does not determine eligibility.';
   const mortgage = stamp.relatedLinks.findIndex((link) => link.slug === 'uk-mortgage-calculator');
   const us = stamp.relatedLinks.findIndex((link) => link.slug === 'mortgage-calculator');
   if (mortgage > us && us !== -1) stamp.relatedLinks.splice(us, 0, ...stamp.relatedLinks.splice(mortgage, 1));

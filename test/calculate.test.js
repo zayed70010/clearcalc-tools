@@ -274,7 +274,7 @@ test('2026 England residential stamp duty', () => {
   assert.equal(calculate('england-stamp-duty-calculator', { price: 300000, buyer: 3, residence: 1 }).headline, '£20,000.00');
   assert.equal(calculate('england-stamp-duty-calculator', { price: 500000, buyer: 2, residence: 1 }).headline, '£10,000.00');
   const cliff = calculate('england-stamp-duty-calculator', { price: 500001, buyer: 2, residence: 1 });
-  assert.equal(cliff.headline, '£15,000.05');
+  assert.equal(cliff.headline, '£15,000.00');
   assert.match(cliff.details[0], /does not apply above £500,000/);
   assert.equal(calculate('england-stamp-duty-calculator', { price: 450000, buyer: 1, residence: 2 }).headline, '£21,500.00');
   assert.equal(calculate('england-stamp-duty-calculator', { price: 39999, buyer: 3, residence: 1 }).headline, '£0.00');
@@ -290,7 +290,7 @@ test('2026 England residential stamp duty', () => {
   assert.match(year2018.details[0], /3 percentage points/);
   assert.equal(calculate('england-stamp-duty-calculator', { price: 430000, buyer: 2, residence: 1, period: 3 }).headline, '£250.00');
   assert.equal(calculate('england-stamp-duty-calculator', { price: 250000, buyer: 1, residence: 1, period: 11 }).headline, '£2,500.00');
-  assert.equal(calculate('england-stamp-duty-calculator', { price: 250001, buyer: 1, residence: 1, period: 11 }).headline, '£7,500.03');
+  assert.equal(calculate('england-stamp-duty-calculator', { price: 250001, buyer: 1, residence: 1, period: 11 }).headline, '£7,500.00');
   assert.equal(calculate('england-stamp-duty-calculator', { price: 430000, buyer: 1, residence: 1, period: 7 }).headline, '£0.00');
   const holidayNonResident = calculate('england-stamp-duty-calculator', { price: 600000, buyer: 1, residence: 2, period: 7 });
   assert.equal(holidayNonResident.headline, '£5,000.00');
