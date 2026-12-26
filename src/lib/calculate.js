@@ -338,7 +338,7 @@ const SDLT_STANDARD = SDLT_SLICE_125;
 const SDLT_ADDITIONAL = [[12_500_000, 5], [25_000_000, 7], [92_500_000, 10], [150_000_000, 15], [Number.POSITIVE_INFINITY, 17]];
 const SDLT_FIRST_HOME = SDLT_FTB_300.bands;
 
-function sliceDutyPence(pricePence, bands) {
+function sliceDutyNumerator(pricePence, bands) {
   let tax = 0;
   let previous = 0;
   for (const [upTo, rate] of bands) {
@@ -348,7 +348,18 @@ function sliceDutyPence(pricePence, bands) {
     if (pricePence <= upTo) break;
     previous = upTo;
   }
-  return Math.round(tax / 100);
+  return tax;
+}
+
+function sliceDutyPence(pricePence, bands) {
+  return Math.round(sliceDutyNumerator(pricePence, bands) / 100);
+}
+
+// SDLT: add exact band products first, then drop fractional pounds once.
+// Numerator is price pence × integer percentage points, so 10,000 = £1.
+// https://www.gov.uk/hmrc-internal-manuals/stamp-duty-land-tax-manual/sdltm00050
+function sdltWholePoundsAsPence(numerator) {
+  return Math.floor(numerator / 10_000) * 100;
 }
 
 function slabDutyPence(pricePence, slabs) {
@@ -359,7 +370,7 @@ function slabDutyPence(pricePence, slabs) {
       break;
     }
   }
-  return { duty: Math.round(pricePence * rate / 100), rate };
+  return { duty: sdltWholePoundsAsPence(pricePence * rate), rate };
 }
 
 // ftb: null means there is no separate first-time buyer table.
@@ -407,7 +418,7 @@ function englandStampDutyResult(v) {
     let bands = liftBands(period.standard, surcharge);
     const standardRule = periodId === 1
       ? (surcharge === 0
-        ? 'Rates used: standard residential SDLT for a purchase that replaces your main home.'
+        ? 'Rates used: standard residential SDLT, without an additional-property surcharge.'
         : 'Rates used: standard residential SDLT plus the 2 percentage point non-UK resident surcharge.')
       : `Rates used: standard residential SDLT for ${period.label}${surcharge === 0 ? '.' : ', plus the 2 percentage point non-UK resident surcharge.'}`;
     rule = standardRule;
@@ -440,7 +451,7 @@ function englandStampDutyResult(v) {
     } else if (buyer === 2) {
       rule = `First-time buyer relief was not in force for ${period.label}. It started on 22 November 2017. Standard rates were used.`;
     }
-    duty = sliceDutyPence(price, bands);
+    duty = sdltWholePoundsAsPence(sliceDutyNumerator(price, bands));
   }
   const effective = price === 0 ? 0 : duty / price * 100;
   const residenceLine = !period.nonResident && wantNonResident
@@ -458,7 +469,7 @@ function englandStampDutyResult(v) {
       `Price: ${gbp(price)}`,
       residenceLine,
       `Completion period: ${period.label}.`,
-      'England and Northern Ireland residential freehold. Scotland uses LBTT and Wales uses LTT.'
+      'England and Northern Ireland residential freehold estimate. The amount is rounded down to whole pounds; eligibility is not determined by this calculator.'
     ]
   };
 }
