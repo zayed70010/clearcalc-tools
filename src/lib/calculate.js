@@ -1946,16 +1946,27 @@ export function calculate(slug, values) {
     const matchRate = v.match;
     const capRate = v.cap;
     const limit = Math.round(Number(v.limit) * 100);
-    if (![2_450_000, 3_250_000, 3_575_000].includes(limit)) throw new Error('Choose a 2026 deferral limit');
+    const is2027 = [2_550_000, 3_400_000, 3_725_000].includes(limit);
+    if (!is2027 && ![2_450_000, 3_250_000, 3_575_000].includes(limit)) throw new Error('Choose a 2026 or 2027 deferral limit');
+    // Ordinary 401(k) limits; IRS Notices 2025-67 and 2026-66.
+    const basicLimit = is2027 ? 2_550_000 : 2_450_000;
+    const compensationLimit = is2027 ? 37_500_000 : 36_000_000;
+    const additionsDollarLimit = is2027 ? 7_500_000 : 7_200_000;
+    const eligibleMatchPay = Math.min(salary, compensationLimit);
     if (!Number.isFinite(contributionRate) || contributionRate < 0) throw new Error('Enter a contribution rate of zero or more');
     if (!Number.isFinite(matchRate) || matchRate < 0) throw new Error('Enter a match rate of zero or more');
     if (!Number.isFinite(capRate) || capRate < 0) throw new Error('Enter a match cap of zero or more');
     const employee = Math.min(salary, limit, Math.round(salary * contributionRate / 100));
-    const matchCap = Math.round(salary * capRate / 100);
+    const matchCap = Math.round(eligibleMatchPay * capRate / 100);
     const employer = Math.round(Math.min(employee, matchCap) * matchRate / 100);
-    const catchUp = Math.max(0, employee - US_401K_DEFERRAL_CENTS);
+    const catchUp = Math.max(0, employee - basicLimit);
     const annualAdditions = employee - catchUp + employer;
-    const additionsRoom = 7_200_000 - annualAdditions;
+    // Salary is only a proxy for eligible section 415 compensation.
+    const additionsLimit = Math.min(salary, additionsDollarLimit);
+    const additionsRoom = additionsLimit - annualAdditions;
+    const limitLabel = additionsLimit === additionsDollarLimit
+      ? (is2027 ? '$75,000' : '$72,000')
+      : usdCents(additionsLimit);
     return {
       headline: `${usdCents(employee + employer)} / year`,
       details: [
@@ -1966,8 +1977,10 @@ export function calculate(slug, values) {
         `Catch-up portion of your deferral: ${usdCents(catchUp)}`,
         `Annual additions, excluding catch-up: ${usdCents(annualAdditions)}`,
         additionsRoom >= 0
-          ? `Room under the $72,000 annual additions limit: ${usdCents(additionsRoom)}`
-          : `Over the $72,000 annual additions limit by: ${usdCents(-additionsRoom)}`
+          ? `Room under the ${limitLabel} annual additions limit: ${usdCents(additionsRoom)}`
+          : `Over the ${limitLabel} annual additions limit by: ${usdCents(-additionsRoom)}`,
+        `Year: ${is2027 ? '2027' : '2026'}. Annual match pay base: ${usdCents(eligibleMatchPay)} (salary capped at ${usdCents(compensationLimit)}).`,
+        'Annual additions use the lesser of entered salary (a proxy for eligible compensation) and the statutory dollar ceiling; other contributions are not included. Excess is shown, not silently removed.'
       ]
     };
   }

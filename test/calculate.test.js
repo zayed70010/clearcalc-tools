@@ -206,7 +206,9 @@ test('rent, hourly, overtime, and 2026 401(k) calculators', () => {
       'Room under that deferral limit: $19,700.00',
       'Catch-up portion of your deferral: $0.00',
       'Annual additions, excluding catch-up: $8,000.00',
-      'Room under the $72,000 annual additions limit: $64,000.00'
+      'Room under the $72,000 annual additions limit: $64,000.00',
+      'Year: 2026. Annual match pay base: $80,000.00 (salary capped at $360,000.00).',
+      'Annual additions use the lesser of entered salary (a proxy for eligible compensation) and the statutory dollar ceiling; other contributions are not included. Excess is shown, not silently removed.'
     ]
   });
   const catchUp = calculate('401k-contribution-calculator', { salary: 200000, rate: 20, match: 50, cap: 6, limit: 32500 });

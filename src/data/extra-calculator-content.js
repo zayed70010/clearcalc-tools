@@ -890,32 +890,39 @@ export const extraCalculatorContent = {
     ]
   },
   '401k-contribution-calculator': {
-    title: '401(k) Contribution Calculator for 2026 | ClearCalc',
-    h1: '401(k) Contribution Calculator for 2026',
-    description: 'See a 2026 employee 401(k) deferral, the room under the IRS limit, and an employer match capped as a percent of pay.',
+    title: '401(k) Contribution Calculator for 2026 & 2027 | ClearCalc',
+    h1: '401(k) Contribution Calculator for 2026 & 2027',
+    description: 'Compare 2026 and 2027 401(k) deferrals, matching pay ceilings and annual additions limits.',
     intro: [
-      'This 401(k) contribution calculator applies your contribution rate to annual salary and stops at the 2026 elective deferral limit you select. It then applies an employer match to the portion of that deferral which falls under a cap you set, such as 100% of the first 4% of pay. The headline is your deferral plus the match. The sample is an $80,000 salary, a 6% deferral, and a match of 100% on the first 4% of pay.',
-      'The limits come from IRS Notice 2025-67. The elective deferral limit under section 402(g) is $24,500 in 2026. The standard catch-up limit for someone age 50 or over is $8,000, for a total of $32,500. The higher catch-up for someone who attains age 60, 61, 62, or 63 in 2026 is $11,250, for a total of $35,750. The annual additions limit under section 415(c) is $72,000, and catch-up contributions sit on top of that limit rather than inside it.'
+      'This 401(k) contribution calculator applies your contribution rate to annual salary and stops at the elective deferral limit for the year and age band you select. It then applies an employer match to the portion of that deferral which falls under a cap you set, such as 100% of the first 4% of pay. The headline is your deferral plus the match. The sample is an $80,000 salary, a 6% deferral, and a match of 100% on the first 4% of pay.',
+      'The limits come from IRS Notice 2025-67. The elective deferral limit under section 402(g) is $24,500 in 2026. The standard catch-up limit for someone age 50 or over is $8,000, for a total of $32,500. The higher catch-up for someone who attains age 60, 61, 62, or 63 in 2026 is $11,250, for a total of $35,750. The 2026 annual additions dollar ceiling under section 415(c) is $72,000. For 2027, IRS Notice 2026-66 sets the regular elective deferral at $25,500, the standard catch-up at $8,500 ($34,000 total), the age 60–63 catch-up at $11,750 ($37,250 total), and the additions dollar ceiling at $75,000. Catch-up contributions sit on top of the annual additions limit. Ordinary plan compensation for matching is capped at $360,000 in 2026 and $375,000 in 2027.'
     ],
     steps: [
-      'Enter annual salary. The sample is 80000.',
+      'Enter annual salary as an estimate of eligible plan compensation. The sample is 80000. Consult your plan for the actual compensation definition.',
       'Enter your contribution as a percent of salary. Use 6 for 6%, not 0.06.',
       'Enter the employer match as a percent of your deferral, and the cap as a percent of salary. A full match on the first 4% of pay is a match of 100 and a cap of 4.',
-      'Choose the 2026 deferral limit that matches your age. Press Calculate and read your deferral, the match, and the room under both limits.'
+      'Choose the year and deferral limit that matches your age. The default is 2026. Press Calculate and read your deferral, the match, and the room under both limits.'
     ],
-    howHeading: 'How the 2026 deferral and the match are applied',
+    howHeading: 'How deferrals and the match are applied',
     howItWorks: [
       'Your requested deferral is salary times your contribution rate. The form then keeps the smallest of that request, your salary, and the deferral limit you selected. At $80,000 and 6%, the request is $4,800. The under-50 limit is $24,500, so the deferral stays $4,800. Room under the limit is $19,700. Someone contributing 20% of $200,000 has a request of $40,000. With the age-50 limit selected, the deferral stops at $32,500 and the room under that limit is $0.',
-      'The match cap is a percent of salary. The matchable deferral is the smaller of your actual deferral and that cap. The employer match is the match rate times the matchable deferral. At $80,000, a 100% match on the first 4% of pay sets the cap at $3,200. You deferred $4,800, which is more than the cap, so the match is 100% of $3,200, which is $3,200. The extra $1,600 you deferred is unmatched. A 50% match on the first 6% of a $120,000 salary matches $3,600 when you defer at least $7,200. A 15% deferral on that salary is $18,000, so the match is still $3,600, not half of $18,000.',
-      'Catch-up is the part of your deferral above $24,500. It is $0 when you are under the basic limit. It is $8,000 when a $32,500 deferral is entirely used, and $11,250 when a $35,750 deferral is entirely used. Annual additions, for the $72,000 test on this page, are your deferral excluding that catch-up, plus the employer match. The page does not add a profit-sharing contribution you forgot to type. If the match formula produces annual additions over $72,000, the result says how far over. It does not silently cut the match back.'
+      'The match cap is a percent of annual salary up to the ordinary statutory plan compensation ceiling: $360,000 in 2026 or $375,000 in 2027. That ceiling is not applied universally to the employee’s elective deferral. The matchable deferral is the smaller of your actual deferral and that cap. The employer match is the match rate times the matchable deferral. At $80,000, a 100% match on the first 4% of pay sets the cap at $3,200. You deferred $4,800, which is more than the cap, so the match is 100% of $3,200, which is $3,200. The extra $1,600 you deferred is unmatched. A 50% match on the first 6% of a $120,000 salary matches $3,600 when you defer at least $7,200. A 15% deferral on that salary is $18,000, so the match is still $3,600, not half of $18,000.',
+      'Catch-up is the part of your deferral above the selected year’s regular limit ($24,500 in 2026 or $25,500 in 2027). For the following 2026 example, it is $0 when you are under the basic limit. It is $8,000 when a $32,500 deferral is entirely used, and $11,250 when a $35,750 deferral is entirely used. Annual additions are your deferral excluding catch-up, plus the employer match. The estimated annual additions ceiling is the lesser of entered salary (as a proxy for eligible section 415 compensation) and $72,000 in 2026 or $75,000 in 2027. The page does not add a profit-sharing contribution you forgot to type. If the match formula produces annual additions over that ceiling, the result says how far over. It does not silently cut the match back.'
     ],
-    formula: '2026 elective deferral limit = $24,500, or $32,500 at the standard catch-up, or $35,750 at the age 60–63 catch-up\nYour deferral = min(salary × your rate, salary, the limit you selected)\nMatch cap = salary × cap rate\nEmployer match = match rate × min(your deferral, match cap)\nCatch-up portion = max(0, your deferral − $24,500)\nAnnual additions, excluding catch-up = (your deferral − catch-up) + employer match\nSection 415(c) limit for 2026 = $72,000\nCombined contribution = your deferral + employer match',
+    formula: '2026 elective deferral limits = $24,500 / $32,500 / $35,750; 2027 = $25,500 / $34,000 / $37,250\nYour deferral = min(salary × your rate, salary, the limit you selected)\nMatch cap = min(salary, ordinary plan compensation ceiling) × cap rate; ceiling is $360,000 in 2026 or $375,000 in 2027\nEmployer match = match rate × min(your deferral, match cap)\nCatch-up portion = max(0, your deferral − regular limit for selected year)\nAnnual additions, excluding catch-up = (your deferral − catch-up) + employer match\nEstimated section 415(c) limit = min(entered salary, $72,000 in 2026 or $75,000 in 2027)\nCombined contribution = your deferral + employer match',
     formulaNotes: [
       'The match rate is a percent of the matchable deferral, not a percent of salary. Typing 100 in the match field and 4 in the cap field means the employer contributes one dollar per dollar you contribute, until your contributions reach 4% of pay. Typing 4 in the match field would mean the employer contributes four cents per dollar you contribute, which is a different plan.',
-      'A plan can set a lower deferral cap than the IRS, and a highly compensated employee’s deferral can be limited by a nondiscrimination test. This form only applies the statutory dollar limits and the match rule you type. It does not know the plan document.'
+      'A plan can set a lower deferral cap than the IRS, and a highly compensated employee’s deferral can be limited by a nondiscrimination test. This form applies the statutory limits, entered salary as a compensation proxy, and the annual match rule you type. It does not know the plan document.'
     ],
-    examplesHeading: 'Worked 2026 contribution examples',
+    examplesHeading: 'Worked 2026 and 2027 contribution examples',
     examples: [
+      {
+        title: '$450,000 salary: matching pay and contributions in 2026 and 2027',
+        paragraphs: [
+          'At a 7% deferral and 100% match on the first 6% of pay, an under-50 employee contributes $24,500 in 2026. The employer match uses $360,000 of pay, not $450,000, so it is $21,600. Total contributions are $46,100, leaving $25,900 under the annual additions dollar ceiling. In 2027 the employee contributes $25,500, the match is $22,500 on $375,000 of pay, and the total is $48,000 with $27,000 of room.',
+          'At $20,000 salary, a 95% deferral and 100% match up to 6% of pay produce $20,200 total. This is $200 above the estimated 100%-of-compensation annual additions limit; the result displays the excess rather than treating it as permissible.'
+        ]
+      },
       {
         title: '$80,000 salary, 6% deferral, 100% match on the first 4%',
         paragraphs: [
@@ -939,23 +946,33 @@ export const extraCalculatorContent = {
       }
     ],
     table: {
-      heading: '2026 deferral limits used by this calculator',
-      caption: 'Dollar limits are from IRS Notice 2025-67 for 2026. The age 60–63 catch-up is for a participant who attains age 60, 61, 62, or 63 in 2026. Annual additions exclude catch-up. The calculator does not apply a plan-imposed limit lower than these amounts.',
+      heading: '2026 and 2027 deferral limits',
+      caption: 'Dollar limits are from IRS Notices 2025-67 and 2026-66. Higher catch-up applies for participants who attain age 60–63 in the selected year. Annual additions exclude catch-up and cannot exceed eligible compensation. Plan restrictions may be lower.',
       headers: ['Choice on the form', 'Elective deferral ceiling', 'Of which catch-up', 'Annual additions ceiling'],
       rows: [
-        ['Under 50', '$24,500', '$0', '$72,000'],
-        ['Age 50–59 or 64+', '$32,500', '$8,000', '$72,000, catch-up on top'],
-        ['Age 60–63', '$35,750', '$11,250', '$72,000, catch-up on top']
+        ['2026 under 50', '$24,500', '$0', '$72,000'],
+        ['2026 age 50–59 or 64+', '$32,500', '$8,000', '$72,000, catch-up on top'],
+        ['2026 age 60–63', '$35,750', '$11,250', '$72,000, catch-up on top'],
+        ['2027 under 50', '$25,500', '$0', '$75,000'],
+        ['2027 age 50–59 or 64+', '$34,000', '$8,500', '$75,000, catch-up on top'],
+        ['2027 age 60–63', '$37,250', '$11,750', '$75,000, catch-up on top']
       ]
     },
-    limitsHeading: 'What this 2026 contribution estimate leaves out',
+    limitsHeading: 'What this contribution estimate leaves out',
     limits: [
-      'The Roth catch-up rule is not applied. Notice 2025-67 sets the wage threshold used to decide whether a catch-up contribution must be designated Roth. This form only counts dollars. It does not choose Roth or pre-tax, and it does not know last year’s FICA wages.',
-      'Employer profit sharing, forfeitures, and after-tax non-Roth contributions count toward the $72,000 annual additions limit and are not separate fields. If your plan adds them, the room shown here is too large. Compensation for the plan may also differ from the salary you type, and the limit is 100% of compensation as well as $72,000.',
-      'A match formula can be more complicated than a single cap. Some plans match each paycheck and stop when a paycheck hits the cap, which can change the annual match if you defer unevenly. This page applies the cap to the annual salary and the annual deferral. It also ignores vesting. A match that is not vested is still shown in full.'
+      'The Roth catch-up rule is not applied. IRS notices set the wage threshold used to decide whether a catch-up contribution must be designated Roth. This form only counts dollars. It does not choose Roth or pre-tax, and it does not know last year’s FICA wages.',
+      'Employer profit sharing, forfeitures, and after-tax non-Roth contributions count toward the annual additions limit and are not separate fields. If your plan adds them, the room shown here is too large. Actual eligible plan compensation may differ from salary; the result uses salary only as a proxy for the 100%-of-compensation limit.',
+      'A match formula can be more complicated than a single cap. Some plans match each paycheck and stop when a paycheck hits the cap, which can change the annual match if you defer unevenly. This page models an annual match on eligible pay capped at the ordinary section 401(a)(17) limit. Check paycheck-level rules and any true-up. It also ignores vesting. A match that is not vested is still shown in full.'
     ],
-    disclaimer: 'This applies the 2026 IRS dollar limits to the salary, rates, and age band you enter. It is not plan advice, and the plan document controls the match.',
+    disclaimer: 'This applies ordinary 2026 or 2027 IRS limits to the salary, rates, and age band you enter. It is not plan advice, and the plan document controls the match.',
+    sources: [
+      {href:'https://www.irs.gov/pub/irs-drop/n-25-67.pdf', label:'IRS Notice 2025-67 — 2026 limits', note:'Elective deferral, catch-up, compensation and additions limits.'},
+      {href:'https://www.irs.gov/pub/irs-drop/n-26-66.pdf', label:'IRS Notice 2026-66 — 2027 limits', note:'Updated dollar limits for 2027.'},
+      {href:'https://www.irs.gov/retirement-plans/401k-plans-deferrals-and-matching-when-compensation-exceeds-the-annual-limit', label:'IRS — Matching above the compensation ceiling', note:'Distinguishes elective deferrals from employer matching compensation.'},
+      {href:'https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-401k-and-profit-sharing-plan-contribution-limits', label:'IRS — 401(k) contribution limits', note:'Annual additions must not exceed the lesser of eligible compensation or the indexed dollar ceiling.'}
+    ],
     faqs: [
+      { q: 'What changes in 2027?', a: 'The ordinary employee ceiling is $25,500, or $34,000 including standard catch-up, or $37,250 at age 60–63. The annual additions dollar ceiling is $75,000 and the ordinary plan compensation ceiling is $375,000.' },
       {
         q: 'What is the 401(k) employee limit for 2026?',
         a: 'IRS Notice 2025-67 sets the elective deferral limit at $24,500. The standard catch-up is $8,000, for a $32,500 total at age 50 or over. The higher catch-up at age 60, 61, 62, or 63 is $11,250, for a $35,750 total. This calculator will not defer more than the choice you select.'

@@ -169,30 +169,30 @@ export const nov11CalculatorContent = {
     ]
   },
   'roth-ira-calculator': {
-    title: 'Roth IRA Calculator 2026: Limit and Growth | ClearCalc',
-    h1: 'Roth IRA Calculator for 2026',
-    description: 'Check the 2026 Roth IRA contribution limit of $7,500, or $8,600 at age 50 or older, apply the IRS income phase-out, and project tax-free growth of the amount still allowed.',
+    title: 'Roth IRA Calculator 2026 & 2027: Limit and Growth | ClearCalc',
+    h1: 'Roth IRA Calculator for 2026 & 2027',
+    description: 'Compare 2026 and 2027 Roth IRA income phase-outs and per-person caps of $7,500 or $8,600 at age 50 or older. Project the balance under the selected income-based limit.',
     intro: [
-      'This Roth IRA calculator does two jobs. It works out how much the IRS rules for 2026 still let you contribute, given a filing status, an age band, and a modified AGI. Then it compounds that allowed contribution, once a year, on top of any Roth balance you already have. The sample is single, under 50, modified AGI $80,000, no current balance, a $7,500 contribution, 7% a year, and 10 years, added at the end of each year. The headline is $104,751.03.',
-      'The 2026 IRA contribution limit is $7,500, up from $7,000. The catch-up for age 50 or older is $1,100, so the cap before income limits is $8,600. Those dollar amounts are from the IRS newsroom announcement that the 401(k) limit is $24,500 for 2026 and the IRA limit is $7,500, and from the IRS pages Retirement topics — IRA contribution limits and Retirement topics — Catch-up contributions.',
-      'Income can reduce the Roth contribution before it reaches zero. For 2026 the phase-out runs from $153,000 to $168,000 for single filers, heads of household, and married people filing separately who did not live with their spouse. It runs from $242,000 to $252,000 for married filing jointly or a qualifying surviving spouse. It runs from $0 to $10,000 for married filing separately if you lived with your spouse. A modified AGI at or above the top of the band leaves an allowed contribution of $0.'
+      'This Roth IRA calculator does two jobs. It works out the income-based limit for one person in the selected tax year, given a filing status, an age band, and a modified AGI. Then it compounds that allowed contribution, once a year, on top of any Roth balance you already have. The sample is single, under 50, modified AGI $80,000, no current balance, a $7,500 contribution, 7% a year, and 10 years, added at the end of each year. The headline is $104,751.03.',
+      'The IRA contribution limit is $7,500 in both 2026 and 2027, before income and compensation limits, for each person. The catch-up for age 50 or older is $1,100, so the cap before income limits is $8,600. Those dollar amounts are from the IRS newsroom announcement that the 401(k) limit is $24,500 for 2026 and the IRA limit is $7,500, and from the IRS pages Retirement topics — IRA contribution limits and Retirement topics — Catch-up contributions.',
+      'Income can reduce the Roth contribution before it reaches zero. For 2026 the phase-out runs from $153,000 to $168,000 for single filers, heads of household, and married people filing separately who did not live with their spouse. It runs from $242,000 to $252,000 for married filing jointly or a qualifying surviving spouse. It runs from $0 to $10,000 for married filing separately if you lived with your spouse. For 2027, Notice 2026-66 sets the single range at $158,000–$173,000 and the joint range at $250,000–$260,000. The separate-filer range is unchanged. At or above the top of the applicable band the income-based limit is $0.'
     ],
     steps: [
-      'Choose the filing status that matches the Roth phase-out, not a different deduction. The third row is only for married filing separately when you lived with your spouse. If you did not live with your spouse, use the first row.',
+      'Choose the tax year (2026 is the default) and filing status that matches the Roth phase-out, not a different deduction. The third row is only for married filing separately when you lived with your spouse. If you did not live with your spouse, use the first row.',
       'Choose under 50, or 50 or older. Under 50 uses $7,500. Age 50 or older uses $8,600 before the phase-out.',
       'Enter modified AGI and the annual contribution you want to make. The projection uses the smaller of that wish and the amount the phase-out still allows. Enter any current Roth balance.',
       'Enter the annual return, the years, and whether the contribution arrives at the start or the end of each year. Press Calculate. The headline is the projected balance, not the contribution limit.'
     ],
-    howHeading: 'How the 2026 limit and the growth are worked out',
+    howHeading: 'How the income-based limit and growth are worked out',
     howItWorks: [
-      'Below the start of the phase-out the allowed contribution is the full cap, $7,500 or $8,600. At or above the end of the band it is zero. Between the ends, the cap is multiplied by (top of band − modified AGI) / width of the band. Publication 590-A rounds that reduced limit up to the next $10. If the rounded result is more than zero but less than $200, the allowed contribution is $200.',
-      'A single filer at a modified AGI of $160,500 is halfway from $153,000 to $168,000, so the $7,500 cap becomes $3,750. At $167,900 the raw reduction is $50, and the $200 floor lifts it to $200. At $168,000 the allowed contribution is $0. A joint filer at $247,000, halfway from $242,000 to $252,000, is also at $3,750 of a $7,500 cap. Age 50 or older uses $8,600 in the same fraction.',
+      'Below the start of the phase-out the income-based limit is the full cap, $7,500 or $8,600. At or above the end of the band it is zero. Between the ends, the cap is multiplied by (top of band − modified AGI) / width of the band. Publication 590-A rounds that reduced limit up to the next $10. If the rounded result is more than zero but less than $200, the allowed contribution is $200.',
+      'In 2026, a single filer at a modified AGI of $160,500 is halfway from $153,000 to $168,000, so the $7,500 cap becomes $3,750. At $167,900 the raw reduction is $50, and the $200 floor lifts it to $200. At $168,000 the allowed contribution is $0. An eligible spouse under 50 filing jointly at $247,000, halfway from $242,000 to $252,000, also has a $3,750 income-based limit per person. This is not a couple’s combined limit. Age 50 or older uses $8,600 in the same fraction.',
       'Growth compounds monthly. The annual contribution is added either before those twelve months or after them. The sample adds $7,500 at the end of each year for 10 years, starting from zero, at 7%. The headline is $104,751.03. If you type $7,500 but the phase-out only allows $3,750, the projection uses $3,750 and says so. A $10,000 starting balance plus that $3,750 at the beginning of each year for 20 years at 7% ends at $209,415.22.',
-      'The contribution also cannot exceed taxable compensation, and a qualified distribution has a five-year clock and an age or exception rule. Neither test is a field. The page labels the growth as the balance if the earnings later come out under the qualified-distribution rules. It does not compute the tax on an early withdrawal.'
+      'The actual contribution also cannot exceed eligible taxable compensation, subject to applicable spousal IRA rules, and a qualified distribution has a five-year clock and an age or exception rule. Neither test is a field. The page labels the growth as the balance if the earnings later come out under the qualified-distribution rules. It does not compute the tax on an early withdrawal.'
     ],
-    formula: '2026 cap = $7,500, or $8,600 if age 50 or older\nSingle phase-out: $153,000 to $168,000\nJoint phase-out: $242,000 to $252,000\nMarried filing separately and lived with spouse: $0 to $10,000\nIf MAGI is at or above the top, allowed = $0\nIf MAGI is at or below the start, allowed = cap\nOtherwise allowed = cap × (top − MAGI) / (top − start), rounded up to the next $10, and at least $200 if it is still above $0\nProjection uses min(contribution typed, allowed), compounded monthly, added once a year',
+    formula: '2026 and 2027 per-person cap = $7,500, or $8,600 if age 50 or older\nSingle phase-out: 2026 $153,000 to $168,000; 2027 $158,000 to $173,000\nJoint phase-out: 2026 $242,000 to $252,000; 2027 $250,000 to $260,000\nMarried filing separately and lived with spouse: $0 to $10,000\nIf MAGI is at or above the top, allowed = $0\nIf MAGI is at or below the start, allowed = cap\nOtherwise allowed = cap × (top − MAGI) / (top − start), rounded up to the next $10, and at least $200 if it is still above $0\nProjection uses min(contribution typed, allowed), compounded monthly, added once a year',
     formulaNotes: [
-      'Sources for the dollars and the bands: IRS IR-2025-111 and the Retirement topics pages for IRA limits and catch-up contributions, covering 2026. The $10 rounding and the $200 minimum reduced limit are the Publication 590-A worksheet rules.',
+      'Sources for the dollars and the bands: IRS IR-2025-111 and the Retirement topics pages for IRA limits and catch-up contributions, covering 2026; IRS Notice 2026-66 covers 2027. The $10 rounding and the $200 minimum reduced limit are the Publication 590-A worksheet rules.',
       'A modified AGI of $80,000 is under $153,000, so a single filer under 50 keeps the full $7,500. The phase-out line on that result is the full cap, and the projection uses the whole $7,500 you typed.'
     ],
     examplesHeading: 'Worked 2026 Roth IRA examples',
@@ -221,7 +221,7 @@ export const nov11CalculatorContent = {
     ],
     table: {
       heading: '2026 Roth IRA amount still allowed',
-      caption: 'Caps and phase-out ranges are the 2026 IRS figures. Between the ends, the reduced limit is rounded up to the next $10, and a reduced limit under $200 becomes $200. Each allowed amount is what this calculator uses.',
+      caption: 'Examples are the 2026 IRS figures and are per person, before compensation and other IRA contributions. Between the ends, the reduced limit is rounded up to the next $10, and a reduced limit under $200 becomes $200. Each allowed amount is what this calculator uses.',
       headers: ['Filing and age', 'Modified AGI', 'Allowed contribution'],
       rows: [
         ['Single, under 50', '$80,000', '$7,500'],
@@ -235,15 +235,21 @@ export const nov11CalculatorContent = {
     limitsHeading: 'What this Roth projection leaves out',
     limits: [
       'Modified AGI for Roth purposes is not the same as box 1 wages. Publication 590-A has a worksheet that adds some income back. This page uses the modified AGI you type. It does not rebuild the worksheet.',
-      'The contribution cannot exceed taxable compensation, and contributions to a traditional IRA count toward the same annual limit. Employer SEP or SIMPLE contributions are a different limit. None of those offsets are fields, so a household that already contributed has to lower the number it types.',
+      'Your actual Roth contribution cannot exceed applicable taxable compensation (including qualifying spousal IRA rules) or the remaining individual IRA limit after other traditional and Roth IRA contributions. These are not fields; reduce the amount you type if needed. Employer SEP or SIMPLE contributions follow different limits. Joint filing does not combine the individual IRA ceilings.',
       'A conversion, a rollover, and a withdrawal are not modeled. The five-year clock for a qualified distribution of earnings is not counted. Early-withdrawal tax and the 10% additional tax are not estimated.',
-      'The return is constant and the contribution is level. The investment calculator will take a contribution with no IRS cap. The 401(k) page applies the 2026 elective deferral, which is a different limit from this IRA cap.'
+      'The return is constant and the contribution and selected-year limits are held fixed over the projection; future limits may differ. The investment calculator will take a contribution with no IRS cap. The 401(k) page applies the 2026 elective deferral, which is a different limit from this IRA cap.'
     ],
-    disclaimer: 'This Roth figure uses published 2026 IRS limits as general information. It is not tax advice, and it does not file a contribution or decide whether a distribution is qualified.',
+    disclaimer: 'This Roth figure uses published 2026 or 2027 IRS income-based limits per person as general information. It is not tax advice, and it does not file a contribution or decide whether a distribution is qualified.',
+    sources: [
+      {href:'https://www.irs.gov/pub/irs-drop/n-25-67.pdf', label:'IRS Notice 2025-67 — 2026 limits', note:'IRA limit and Roth income phase-out ranges.'},
+      {href:'https://www.irs.gov/pub/irs-drop/n-26-66.pdf', label:'IRS Notice 2026-66 — 2027 limits', note:'Updated Roth MAGI phase-out ranges and unchanged contribution and catch-up limits.'},
+      {href:'https://www.irs.gov/publications/p590a', label:'IRS Publication 590-A', note:'Individual IRA limits, spousal IRA rules, compensation, and reduced Roth limit worksheet.'}
+    ],
     faqs: [
+      { q: 'What is the Roth IRA income phase-out for 2027?', a: 'The $7,500 regular and $8,600 age-50-or-older income-based caps are unchanged. The single range is $158,000–$173,000, the joint range is $250,000–$260,000, and married filing separately while living with a spouse remains $0–$10,000.' },
       { q: 'What is the Roth IRA contribution limit for 2026?', a: '$7,500 if you are under 50, and $8,600 if you are 50 or older. The extra $1,100 is the 2026 IRA catch-up. Both figures are before the income phase-out. The IRS stated the $7,500 IRA limit alongside the $24,500 401(k) limit for 2026.' },
       { q: 'What is the 2026 Roth IRA income phase-out for a single filer?', a: '$153,000 to $168,000 of modified AGI. At $160,500 the allowed contribution is $3,750 of a $7,500 cap. At $167,900 the worksheet floor makes the allowed contribution $200. At $168,000 it is $0.' },
-      { q: 'What is the 2026 Roth phase-out for married filing jointly?', a: '$242,000 to $252,000. At $247,000 a couple under 50 is allowed $3,750. At $252,000 or more the allowed Roth contribution is $0. Married filing separately, if you lived with your spouse, phases out from $0 to $10,000 and is $0 at $10,000.' },
+      { q: 'What is the 2026 Roth phase-out for married filing jointly?', a: '$242,000 to $252,000. At $247,000 the income-based amount is $3,750 for each eligible spouse under 50, subject to compensation and other individual IRA contributions; it is not $3,750 for the household. At $252,000 or more the allowed Roth contribution is $0. Married filing separately, if you lived with your spouse, phases out from $0 to $10,000 and is $0 at $10,000.' },
       { q: 'How much does $7,500 a year grow in 10 years at 7% on this Roth page?', a: '$104,751.03 if you start from zero, add $7,500 at the end of each year, and the 7% compounds monthly. That sample assumes the income phase-out still allows the full $7,500, which it does at a single modified AGI of $80,000.' },
       { q: 'Does this Roth calculator check the five-year rule?', a: 'No. It also does not test your compensation, a traditional IRA contribution already made, or the tax on a non-qualified withdrawal. The balance is a projection of contributions and a constant return, labeled as tax-free only if the distribution later qualifies under the IRS rules.' }
     ],
