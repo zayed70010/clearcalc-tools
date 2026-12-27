@@ -344,8 +344,12 @@ const ROTH_BANDS = {
   3: { start: 0, end: 10000, label: 'married filing separately and you lived with your spouse' }
 };
 
-export function rothContributionLimit(status, catchUp, magi) {
-  const band = ROTH_BANDS[status];
+export function rothContributionLimit(status, catchUp, magi, year = 2026) {
+  year = Number(year);
+  if (year !== 2026 && year !== 2027) throw new Error('Choose 2026 or 2027');
+  const baseBand = ROTH_BANDS[status];
+  const changedBounds = year === 2027 ? { 1: [158000, 173000], 2: [250000, 260000] }[status] : null;
+  const band = baseBand && changedBounds ? { ...baseBand, start: changedBounds[0], end: changedBounds[1] } : baseBand;
   if (!band) throw new Error('Choose a filing status');
   const cap = ROTH_BASE + (catchUp ? ROTH_CATCHUP : 0);
   if (magi >= band.end) return { cap, allowed: 0, band };
@@ -368,7 +372,8 @@ function rothResult(v) {
   const years = wholeInRange(v.years, 1, 50, 'number of years');
   const timing = Number(v.timing);
   if (timing !== 0 && timing !== 1) throw new Error('Choose when the contribution is added');
-  const { cap, allowed, band } = rothContributionLimit(status, catchUp, magi);
+  const year = v.year == null ? 2026 : Number(v.year);
+  const { cap, allowed, band } = rothContributionLimit(status, catchUp, magi, year);
   const contribution = Math.min(wanted, allowed);
   const projected = projectInvestment({
     principal: balance0,
@@ -382,24 +387,24 @@ function rothResult(v) {
   return {
     headline: usd(projected.balance),
     details: [
-      `2026 contribution cap before the income phase-out: ${usd(cap)}`,
-      `2026 amount this income still allows: ${usd(allowed)}`,
+      `${year} contribution cap per person before the income phase-out: ${usd(cap)}`,
+      `${year} income-based limit per person: ${usd(allowed)}`,
       `Annual contribution used in the projection: ${usd(contribution)}`,
       wanted > allowed
         ? `The ${usd(wanted)} you typed is above the amount the phase-out allows, so the projection uses ${usd(contribution)}.`
-        : 'The contribution you typed is within the 2026 amount this income allows.',
+        : `The contribution you typed is within the ${year} income-based limit.`,
       `Filing status used for the phase-out: ${band.label}.`,
       `Modified AGI typed: ${usd(magi)}. The phase-out band is ${usd(band.start)} to ${usd(band.end)}.`,
       `Contributed over the projection, including the starting balance: ${usd(projected.contributed)}`,
       `Growth: ${usd(projected.growth)}`,
       catchUp
-        ? 'Age band: 50 or older. The 2026 IRA catch-up is $1,100, so the cap before income limits is $8,600.'
-        : 'Age band: under 50. The 2026 IRA contribution limit is $7,500. The $1,100 catch-up is not added.',
+        ? 'Age band: 50 or older. The IRA catch-up is $1,100, so the cap before income limits is $8,600.'
+        : 'Age band: under 50. The IRA contribution limit is $7,500. The $1,100 catch-up is not added.',
       timing === 1
         ? 'The annual contribution is added at the start of each year, then the balance compounds monthly.'
         : 'The annual contribution is added at the end of each year, after twelve months of compounding.',
-      'A qualified Roth distribution of the earnings is tax-free under the IRS rules. This page does not test the five-year clock, a non-qualified withdrawal, or the compensation limit. The contribution also cannot exceed your taxable compensation, which is not a field here.',
-      'Sources: IRS newsroom IR-2025-111 and Retirement topics — IRA contribution limits, for the 2026 dollar limits and phase-out ranges. The $10 rounding and the $200 minimum reduced limit follow Publication 590-A.'
+      'A qualified Roth distribution of the earnings is tax-free under the IRS rules. This page does not test the five-year clock, a non-qualified withdrawal, or the compensation limit. Your actual contribution may be lower because of eligible taxable compensation (including applicable spousal IRA rules) or other traditional and Roth IRA contributions for the same person. These are not fields; this is not a household limit.',
+      'Sources: IRS Notices 2025-67 and 2026-66 for the 2026 and 2027 dollar limits and phase-out ranges. The $10 rounding and the $200 minimum reduced limit follow Publication 590-A.'
     ]
   };
 }
