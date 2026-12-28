@@ -107,6 +107,23 @@ const US_SS_WAGE_BASE_CENTS = 18_450_000;
 const US_401K_DEFERRAL_CENTS = 2_450_000;
 const US_ADDL_MEDICARE_CENTS = 20_000_000;
 
+// Tax year 2027, IRS Rev. Proc. 2026-35, Notice 2026-66, and SSA wage base.
+// This optional bundle is used only by the Texas and Washington paycheck forms.
+const US_SINGLE_BRACKETS_2027 = [
+  [1_280_000, 1000], [5_202_500, 1200], [10_912_500, 2200],
+  [20_832_500, 2400], [26_455_000, 3200], [66_137_500, 3500],
+  [Number.POSITIVE_INFINITY, 3700]
+];
+const US_JOINT_BRACKETS_2027 = [
+  [2_560_000, 1000], [10_405_000, 1200], [21_825_000, 2200],
+  [41_665_000, 2400], [52_910_000, 3200], [79_365_000, 3500],
+  [Number.POSITIVE_INFINITY, 3700]
+];
+const US_STANDARD_DEDUCTION_2027 = { 1: 1_660_000, 2: 3_320_000 };
+const US_SS_WAGE_BASE_CENTS_2027 = 19_230_000;
+const US_401K_DEFERRAL_CENTS_2027 = 2_550_000;
+
+
 // 2026 California. Brackets and the standard deduction from the Franchise Tax
 // Board's 2026 indexed rate schedules. SDI rate from the EDD: 1.3% of all wages.
 const CA_SINGLE_BRACKETS = [
@@ -189,14 +206,23 @@ const PAY_PERIOD_LABEL = {
 };
 
 function usPaycheck(values, stateName) {
+  const hasYearMode = stateName === 'Texas' || stateName === 'Washington';
+  const year = hasYearMode && values.year != null ? Number(values.year) : 2026;
+  if (![2026, 2027].includes(year)) throw new Error('Choose a tax year');
+  const is2027 = year === 2027;
+  const standardDeduction = is2027 ? US_STANDARD_DEDUCTION_2027 : US_STANDARD_DEDUCTION;
+  const wageBase = is2027 ? US_SS_WAGE_BASE_CENTS_2027 : US_SS_WAGE_BASE_CENTS;
+  const deferralLimit = is2027 ? US_401K_DEFERRAL_CENTS_2027 : US_401K_DEFERRAL_CENTS;
+  const singleBrackets = is2027 ? US_SINGLE_BRACKETS_2027 : US_SINGLE_BRACKETS;
+  const jointBrackets = is2027 ? US_JOINT_BRACKETS_2027 : US_JOINT_BRACKETS;
   const status = filingStatusCode(values.status);
   const periods = payPeriodCount(values.periods);
   const salary = nonNegativeCents(values.salary, 'salary');
   const requestedDeferral = nonNegativeCents(values.deferral, '401(k) deferral');
-  const deferral = Math.min(requestedDeferral, salary, US_401K_DEFERRAL_CENTS);
-  const taxable = Math.max(0, salary - deferral - US_STANDARD_DEDUCTION[status]);
-  const federal = bracketTaxCents(taxable, status === 1 ? US_SINGLE_BRACKETS : US_JOINT_BRACKETS);
-  const socialSecurity = Math.round(Math.min(salary, US_SS_WAGE_BASE_CENTS) * 620 / 10000);
+  const deferral = Math.min(requestedDeferral, salary, deferralLimit);
+  const taxable = Math.max(0, salary - deferral - standardDeduction[status]);
+  const federal = bracketTaxCents(taxable, status === 1 ? singleBrackets : jointBrackets);
+  const socialSecurity = Math.round(Math.min(salary, wageBase) * 620 / 10000);
   const medicare = Math.round(salary * 145 / 10000);
   const additionalMedicare = Math.round(Math.max(0, salary - US_ADDL_MEDICARE_CENTS) * 90 / 10000);
   let stateTax = 0;
@@ -206,9 +232,10 @@ function usPaycheck(values, stateName) {
   let waCares = 0;
   if (stateName === 'Washington') {
     const cover = Number(values.cover);
-    if (![1, 2, 3].includes(cover)) throw new Error('Choose which employee premiums are withheld');
-    const pfmlWages = Math.min(salary, US_SS_WAGE_BASE_CENTS);
-    if (cover === 1) paidLeave = Math.round(pfmlWages * 113 * 7143 / 100000000);
+    if (![1, 2, 3, 4].includes(cover)) throw new Error('Choose which employee premiums are withheld');
+    const pfmlWages = Math.min(salary, wageBase);
+    // WA ESD employee share: 2026 1.13% × 71.43%; 2027 1.20% × 70.7%.
+    if (cover === 1 || cover === 4) paidLeave = Math.round(pfmlWages * (is2027 ? 120 * 7070 : 113 * 7143) / 100000000);
     if (cover === 1 || cover === 2) waCares = Math.round(salary * 58 / 10000);
   }
   if (stateName === 'California') {
@@ -236,7 +263,7 @@ function usPaycheck(values, stateName) {
   details.push(
     `401(k) deferred: ${usdCents(deferral)}`,
     `Annual take-home: ${usdCents(takeHome)}`,
-    `Standard deduction applied: ${usdCents(US_STANDARD_DEDUCTION[status])}`,
+    `Standard deduction applied: ${usdCents(standardDeduction[status])}`,
     status === 1
       ? 'Filing status: single'
       : 'Filing status: married filing jointly, with this salary as the only income on the return'
@@ -246,11 +273,14 @@ function usPaycheck(values, stateName) {
     details.push(cover === 1
       ? 'Employee premiums withheld: Paid Leave and WA Cares. The employer share of Paid Leave is not deducted.'
       : cover === 2
-        ? 'Employee premiums withheld: WA Cares only. Paid Leave is treated as paid by the employer and is not deducted.'
-        : 'Employee premiums withheld: neither. Paid Leave and WA Cares are treated as paid by the employer and are not deducted.');
+        ? 'Employee premiums withheld: WA Cares only. Paid Leave is not withheld from cash pay.'
+        : cover === 4
+          ? 'Employee premiums withheld: Paid Leave only. WA Cares is not withheld from cash pay.'
+          : 'Employee premiums withheld: neither. No cash deduction modeled; employer-paid taxable wages are not adjusted.');
   }
+  if (is2027) details.push('Tax year: 2027. Headline is the annual take-home divided by the selected pay count.');
   if (requestedDeferral > deferral) {
-    details.push(`401(k) entered above the 2026 elective deferral limit or above wages was reduced to ${usdCents(deferral)}`);
+    details.push(`401(k) entered above the ${year} elective deferral limit or above wages was reduced to ${usdCents(deferral)}`);
   }
   return {
     headline: `${usdCents(Math.round(takeHome / periods))} ${PAY_PERIOD_LABEL[periods]}`,
