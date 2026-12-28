@@ -6,29 +6,30 @@ const paycheckLimits = [
 
 export const extraCalculatorContent = {
   'texas-paycheck-calculator': {
-    title: 'Texas Paycheck Calculator 2026 | ClearCalc',
-    h1: 'Texas Paycheck Calculator for 2026',
-    description: 'Estimate a 2026 Texas paycheck after federal income tax, Social Security, and Medicare. Texas wages have a $0 state income tax line.',
+    title: 'Texas Paycheck Calculator 2026 and 2027 | ClearCalc',
+    h1: 'Texas Paycheck Calculator for 2026 and 2027',
+    description: 'Estimate a 2026 or 2027 Texas paycheck after federal income tax, Social Security, and Medicare. Texas wages have a $0 state income tax line.',
     intro: [
-      'This Texas paycheck calculator estimates what is left from 2026 wages after federal income tax, Social Security, and Medicare. The state income tax line is $0. Texas does not levy a personal income tax on wages, and this form does not add a city or county wage tax either. Enter annual gross wages, choose single or married filing jointly, choose how often you are paid, and enter any traditional 401(k) deferral. The headline is one paycheck.',
-      'The sample is $65,000, single, paid every two weeks, with no 401(k). Federal income tax uses the tax year 2026 rate schedule and standard deduction in IRS Revenue Procedure 2025-32. Social Security and Medicare use the employee rates in IRS Publication 15 for 2026 and the Social Security wage base of $184,500.'
+      'This Texas paycheck calculator estimates what is left from 2026 or 2027 wages after federal income tax, Social Security, and Medicare. The state income tax line is $0. Texas does not levy a personal income tax on wages, and this form does not add a city or county wage tax either. Enter annual gross wages, choose single or married filing jointly, choose how often you are paid, and enter any traditional 401(k) deferral. The headline is an average paycheck for planning.',
+      'The default 2026 sample is $65,000, single, paid every two weeks, with no 401(k). Federal income tax uses the tax year 2026 rate schedule and standard deduction in IRS Revenue Procedure 2025-32. Social Security and Medicare use the employee rates in IRS Publication 15 for 2026 and the Social Security wage base of $184,500. Choose 2027 for IRS Revenue Procedure 2026-35, Notice 2026-66 and the new $192,300 wage cap; 2026 remains the default.'
     ],
     steps: [
       'Enter annual gross wages in dollars. The sample, 65000, means $65,000 for the year, not $65,000 per paycheck.',
-      'Choose Single or Married filing jointly. Joint uses the joint brackets and the $32,200 standard deduction on this salary only.',
-      'Choose a pay frequency. Every two weeks means 26 paychecks. Twice a month means 24. Weekly is 52 and monthly is 12.',
-      'Enter a traditional 401(k) deferral for the year, or leave 0. Press Calculate. The headline is annual take-home divided by the number of paychecks.'
+      'Choose 2026 or 2027, then Single or Married filing jointly. Joint applies the selected year’s brackets and deduction to this salary alone.',
+      'Choose a pay frequency. The model assumes 26 paychecks for every two weeks. Twice a month means 24. Weekly is 52 and monthly is 12.',
+      'Enter only your annual employee traditional 401(k) deferral, or leave 0. Press Calculate. The headline is annual take-home divided by the modeled pay count.'
     ],
-    howHeading: 'How a 2026 Texas paycheck is estimated',
+    howHeading: 'How a Texas paycheck is estimated for 2026 or 2027',
     howItWorks: [
-      'Federal taxable wages are gross wages minus the traditional 401(k) deferral actually applied, then minus the standard deduction. For 2026 that deduction is $16,100 for a single filer and $32,200 for married filing jointly. The deferral is capped at wages and at the $24,500 elective deferral limit from IRS Notice 2025-67. Tax on what remains uses the Revenue Procedure 2025-32 brackets: 10%, 12%, 22%, 24%, 32%, 35%, and 37%. For a single filer the 10% band ends at $12,400 of taxable income, 12% runs to $50,400, 22% to $105,700, 24% to $201,775, 32% to $256,225, 35% to $640,600, and 37% above that. Joint bands are wider, and the 37% rate starts above $768,700 of taxable income.',
-      'Social Security is 6.2% of wages up to $184,500, which is a maximum employee tax of $11,439. Medicare is 1.45% of all wages. Additional Medicare Tax withholding is 0.9% of wages over $200,000. None of those payroll taxes is reduced by the 401(k) deferral or by the standard deduction. Texas income tax stays at $0. The Comptroller does not impose a personal income tax on these wages, so there is nothing to index for 2026.',
-      'Annual take-home is wages minus federal income tax, Social Security, Medicare, Additional Medicare Tax, and the deferral. Dividing by 26, 24, 12, or 52, and rounding to the cent, is the headline. Twenty-six times that headline can miss the annual figure by a few cents. Texas property tax and sales tax are real costs, but they are not withheld as income tax on a wage paycheck, so they are not in the formula.'
+      'Federal taxable wages are gross wages minus the traditional 401(k) deferral actually applied, then minus the standard deduction. For 2026 that deduction is $16,100 for a single filer and $32,200 for married filing jointly. In 2026 the deferral is capped at wages and at the $24,500 elective deferral limit from IRS Notice 2025-67. Tax on what remains uses the Revenue Procedure 2025-32 brackets: 10%, 12%, 22%, 24%, 32%, 35%, and 37%. For a single filer the 10% band ends at $12,400 of taxable income, 12% runs to $50,400, 22% to $105,700, 24% to $201,775, 32% to $256,225, 35% to $640,600, and 37% above that. Joint bands are wider, and the 37% rate starts above $768,700 of taxable income.',
+      'In 2026 Social Security is 6.2% of wages up to $184,500, which is a maximum employee tax of $11,439. Medicare is 1.45% of all wages. Additional Medicare Tax withholding is 0.9% of wages over $200,000. None of those payroll taxes is reduced by the 401(k) deferral or by the standard deduction. Texas income tax stays at $0. No Texas personal wage income tax applies in either modeled year; wages subject to another state’s tax are outside this model.',
+      'Annual take-home is the modeled cash amount: wages minus federal income tax, Social Security, Medicare, Additional Medicare Tax, and the deferral. Dividing by 26, 24, 12, or 52, and rounding to the cent, is the headline. The rounded average can differ from actual pay stubs because Social Security and Additional Medicare withholding change as wages cross thresholds during the year. Multiplying the rounded headline can also miss the annual figure by a few cents. Texas property tax and sales tax are real costs, but they are not withheld as income tax on a wage paycheck, so they are not in the formula.',
+      'For 2027, use the $16,600 single or $33,200 joint deduction, the $25,500 regular employee 401(k) limit, and the 2027 IRS brackets. Social Security stops at $192,300, or $11,922.60 of employee tax; Medicare and the $200,000 Additional Medicare withholding threshold are unchanged. At $65,000 single with no deferral, annual take-home is $54,475.50 and the 26-check average is $2,095.21. At $210,000, it is $156,167.40 and $6,006.44; despite lower federal income tax at that wage, the larger Social Security cap lowers modeled take-home.'
     ],
-    formula: 'Tax year 2026. Texas wages. No Texas personal income tax.\nFederal taxable wages = max(0, wages − traditional 401(k) − standard deduction)\nStandard deduction = $16,100 single, or $32,200 married filing jointly\n401(k) applied = min(amount entered, wages, $24,500)\nFederal income tax = 2026 Rev. Proc. 2025-32 brackets on taxable wages\nSocial Security = 6.2% × min(wages, $184,500)\nMedicare = 1.45% × wages\nAdditional Medicare Tax = 0.9% × max(0, wages − $200,000)\nTexas income tax = $0\nAnnual take-home = wages − federal income tax − Social Security − Medicare − Additional Medicare Tax − 401(k)\nPaycheck = annual take-home ÷ number of paychecks',
+    formula: 'Selected tax year: 2026 or 2027. Texas wages. No Texas personal income tax.\nFederal taxable wages = max(0, wages − traditional 401(k) − standard deduction)\nStandard deduction = $16,100 single / $32,200 joint (2026); $16,600 single / $33,200 joint (2027)\n401(k) applied = min(amount entered, wages, regular employee limit: $24,500 in 2026 or $25,500 in 2027)\nFederal income tax = selected year’s IRS brackets on taxable wages\nSocial Security = 6.2% × min(wages, $184,500 in 2026 or $192,300 in 2027)\nMedicare = 1.45% × wages\nAdditional Medicare Tax = 0.9% × max(0, wages − $200,000)\nTexas income tax = $0\nAnnual take-home = wages − federal income tax − Social Security − Medicare − Additional Medicare Tax − 401(k)\nAverage paycheck = annual take-home ÷ modeled pay count',
     formulaNotes: [
-      'A single filer with $65,000 of wages and no deferral has $48,900 of taxable income. That is $1,240 of tax at 10% on $12,400 plus $4,380 at 12% on the other $36,500, which is $5,620. Social Security is $4,030 and Medicare is $942.50. Nothing in that example crosses $184,500 or $200,000.',
-      'The same wages and filing status produce the same federal and FICA figures on the Florida page, because Florida also contributes $0 of state income tax. The California page does not. Use this page when the wages are Texas wages. Wages earned in a state that does tax pay, even if you live in Texas, are outside the $0 line.'
+      'In 2026 a single filer with $65,000 of wages and no deferral has $48,900 of taxable income. That is $1,240 of tax at 10% on $12,400 plus $4,380 at 12% on the other $36,500, which is $5,620. Social Security is $4,030 and Medicare is $942.50. Nothing in that example crosses $184,500 or $200,000.',
+      'For 2026, the same wages and filing status produce the same federal and FICA figures on the Florida page, because Florida also contributes $0 of state income tax. The California page does not. Use this page when the wages are Texas wages. Wages earned in a state that does tax pay, even if you live in Texas, are outside the $0 line.'
     ],
     examplesHeading: 'Worked 2026 Texas paycheck examples',
     examples: [
@@ -68,20 +69,24 @@ export const extraCalculatorContent = {
       ]
     },
     limitsHeading: 'What this Texas paycheck estimate leaves out',
-    limits: paycheckLimits,
-    disclaimer: 'This is a 2026 planning estimate for Texas wages, not a pay stub, a Form W-4, or tax advice. The IRS and your employer assess what is withheld and what you owe.',
+    limits: [
+      'Federal income tax is an annual standard-deduction estimate, not the employer’s Publication 15-T withholding method or a Form W-4 calculator. The joint result uses only this one salary. Other income, dependents, credits, head-of-household status, qualified tips or overtime deductions, and extra withholding are not modeled.',
+      'Enter only annual employee traditional (pre-tax) 401(k) deferrals up to the regular limit ($24,500 for 2026 or $25,500 for 2027). Do not enter employer match, after-tax Roth amounts, or catch-up beyond the regular limit. Entering Roth as zero omits its cash deduction, so the estimate can overstate actual take-home. Traditional deferrals do not reduce Social Security or Medicare wages. Health premiums, HSAs, and FSAs are not separate fields.',
+      'Additional Medicare Tax uses the $200,000 employer withholding threshold regardless of filing status. The actual joint return threshold is $250,000; withholding and final tax can differ. Employer FICA and federal unemployment tax are not deducted.'
+    ],
+    disclaimer: 'This is a 2026 or 2027 planning estimate for Texas wages, not a pay stub, a Form W-4, or tax advice. The IRS and your employer assess what is withheld and what you owe.',
     faqs: [
       {
         q: 'Does Texas withhold state income tax in 2026?',
-        a: 'Not on wages. This calculator sets Texas income tax to $0.00 for every salary. Federal income tax, Social Security, and Medicare still come out. Local property tax and sales tax are not wage withholding and are not estimated here.'
+        a: 'Not on wages. This calculator sets Texas income tax to $0.00 for every salary. Federal income tax withholding and Social Security and Medicare payroll taxes can still come out. Local property tax and sales tax are not wage withholding and are not estimated here.'
       },
       {
         q: 'Why is a Texas paycheck the same as a Florida paycheck when the inputs match?',
-        a: 'Both states add $0 of personal income tax on wages in this model. The federal brackets, the $16,100 or $32,200 standard deduction, the $184,500 Social Security wage base, and the Medicare rates are national. Enter the same wages, status, frequency, and 401(k) on each page and the dollar lines match. The state label is the difference.'
+        a: 'Select 2026 here to compare with the current 2026 Florida calculator. Both states add $0 of personal income tax on wages in this model. The federal brackets, the $16,100 or $32,200 standard deduction, the $184,500 Social Security wage base, and the Medicare rates are national. For 2026, enter the same wages, status, frequency, and 401(k) on each page and the dollar lines match. The state label is the difference.'
       },
       {
         q: 'Does a traditional 401(k) reduce Social Security tax on Texas wages?',
-        a: 'No. On the $65,000 example, a $6,500 deferral lowers federal income tax from $5,620.00 to $4,840.00 and leaves Social Security at $4,030.00 and Medicare at $942.50. The deferral itself is also subtracted from take-home because it is not paid to you in cash.'
+        a: 'No. On the 2026 $65,000 example, a $6,500 deferral lowers federal income tax from $5,620.00 to $4,840.00 and leaves Social Security at $4,030.00 and Medicare at $942.50. The deferral itself is also subtracted from take-home because it is not paid to you in cash.'
       },
       {
         q: 'Why might my Texas pay stub not match this 2026 estimate?',
@@ -89,15 +94,22 @@ export const extraCalculatorContent = {
       },
       {
         q: 'When does Additional Medicare Tax appear on a Texas paycheck?',
-        a: 'Withholding starts on wages over $200,000 in the year. At $210,000, single, the line is $90.00, which is 0.9% of $10,000. At $184,500 the line is still $0.00, while Social Security has already reached its $11,439.00 maximum. A joint return uses $250,000 as the tax threshold even though withholding uses $200,000.'
+        a: 'Withholding starts on wages over $200,000 in the year. At $210,000, single, the line is $90.00, which is 0.9% of $10,000. In 2026 at $184,500 the line is still $0.00, while Social Security has already reached its $11,439.00 maximum. A joint return uses $250,000 as the tax threshold even though withholding uses $200,000.'
       }
+    ],
+    sources: [
+      { href: 'https://www.irs.gov/pub/irs-drop/rp-25-32.pdf', label: 'IRS Rev. Proc. 2025-32', note: '2026 federal tax thresholds and standard deduction.' },
+      { href: 'https://www.irs.gov/irb/2026-48_irb', label: 'IRS Rev. Proc. 2026-35 and Notice 2026-66', note: '2027 federal brackets, standard deduction and employee 401(k) limit.' },
+      { href: 'https://www.ssa.gov/oact/cola/cbb.html', label: 'SSA contribution and benefit base', note: 'Annual Social Security wage caps.' },
+      { href: 'https://www.irs.gov/publications/p15', label: 'IRS Publication 15', note: 'Employee FICA and Additional Medicare withholding.' },
+      { href: 'https://www.irs.gov/publications/p15t', label: 'IRS Publication 15-T', note: 'Actual federal income tax withholding methods.' },
     ],
     relatedLinks: [
       { slug: 'illinois-paycheck-calculator', label: 'Illinois paycheck calculator for 2026', note: 'Same federal and FICA lines at a shared salary, then a 4.95% Illinois tax after the $2,925 exemption.' },
-      { slug: 'washington-paycheck-calculator', label: 'Washington paycheck calculator for 2026', note: 'State income tax is also $0, then Paid Leave and WA Cares come off gross wages.' },
-      { slug: 'florida-paycheck-calculator', label: 'Florida paycheck calculator for 2026', note: 'The same federal and FICA rules, with a Florida state income tax line of $0.' },
+      { slug: 'washington-paycheck-calculator', label: 'Washington paycheck calculator for 2026 and 2027', note: 'Select the same year to compare federal estimates; Washington can also withhold Paid Leave and WA Cares.' },
+      { slug: 'florida-paycheck-calculator', label: 'Florida paycheck calculator for 2026', note: 'Compare using 2026, with a Florida state income tax line of $0.' },
       { slug: 'california-paycheck-calculator', label: 'California paycheck calculator for 2026', note: 'Adds California income tax and 1.3% State Disability Insurance.' },
-      { slug: '401k-contribution-calculator', label: '2026 401(k) contribution calculator', note: 'Check a deferral rate against the $24,500 limit and an employer match before you type the dollar deferral here.' },
+      { slug: '401k-contribution-calculator', label: '2026 and 2027 401(k) contribution calculator', note: 'Check the employee contribution only; do not enter employer match or Roth in this paycheck field.' },
       { slug: 'tennessee-paycheck-calculator', label: 'Tennessee paycheck calculator for 2026', note: 'The same $65,000 single wage is also $2,092.60 every two weeks, because Tennessee wage tax is $0.00. The Hall tax repeal is explained on that page, not this one.' }
     ]
   },
