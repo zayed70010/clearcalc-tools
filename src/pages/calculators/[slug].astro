@@ -15,6 +15,8 @@ const { calculator } = Astro.props;
 const content = calculatorContent[calculator.slug];
 const isSalesTax = calculator.slug === 'sales-tax-calculator';
 const isHours = calculator.slug === 'hours-calculator';
+const isAddDays = calculator.slug === 'add-days-calculator';
+const isSdlt = calculator.slug === 'england-stamp-duty-calculator';
 const initialHidden = (name) => (isSalesTax && name === 'totalamount') || (isHours && ['startperiod','endperiod','addhours','addminutes'].includes(name));
 if (!content) throw new Error(`Missing page content for ${calculator.slug}`);
 
@@ -71,16 +73,17 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
   <section class="tool-layout">
     <form class="calculator" data-slug={calculator.slug}>
       <div class="form-heading"><span class="calc-icon">{calculator.icon}</span><h2>Enter your details</h2></div>
+      {isSdlt && <p class="category-note">For England and Northern Ireland. Buying in <a href={`${base}calculators/scotland-lbtt-calculator/`}>Scotland?</a> Or <a href={`${base}calculators/wales-land-transaction-tax-calculator/`}>Wales?</a> Use their own tax calculators.</p>}
       {calculator.fields.map(([name, label, type, value, suffix, fieldOptions]) => (
         <label data-field={isSalesTax || isHours ? name : undefined} hidden={initialHidden(name)} style={initialHidden(name) ? 'display:none' : undefined}>
           {isSalesTax || isHours ? <span data-field-label>{label}</span> : label}
           <div class="input-wrap">
             {type === 'select' ? (
-              <select name={name} disabled={initialHidden(name)} aria-describedby={isSalesTax && name === 'preset' ? 'sales-tax-rate-note' : undefined}>
+              <select name={name} disabled={initialHidden(name)} aria-describedby={isSalesTax && name === 'preset' ? 'sales-tax-rate-note' : isSdlt && name === 'buyer' ? 'sdlt-buyer-note' : undefined}>
                 {(fieldOptions || calculator.options).map(([optionValue, optionLabel]) => <option value={optionValue} selected={String(optionValue) === String(value)}>{optionLabel}</option>)}
               </select>
             ) : (
-              <input name={name} type={type} value={value} disabled={initialHidden(name)} required={value !== '' && !initialHidden(name) && !(isHours && name === 'breakminutes')} step={type === 'number' ? 'any' : undefined} />
+              <input name={name} type={type} value={value} disabled={initialHidden(name)} required={value !== '' && !initialHidden(name) && !(isHours && name === 'breakminutes')} step={type === 'number' ? (isAddDays && name === 'days' ? '1' : 'any') : undefined} min={isAddDays ? (name === 'days' ? '-36500' : name === 'startdate' ? '0001-01-01' : undefined) : undefined} max={isAddDays ? (name === 'days' ? '36500' : name === 'startdate' ? '9999-12-31' : undefined) : undefined} />
             )}
             {suffix && <span>{suffix}</span>}
           </div>
@@ -88,6 +91,28 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
       ))}
       {isSalesTax && <p class="category-note" id="sales-tax-rate-note">State presets use statewide rates only. If your receipt includes city or county tax, choose “Use the percent I type” and enter the combined rate.</p>}
       {isHours && <p class="category-note" id="hours-clock-note">Use 00–23 in 24-hour mode. In 12-hour mode choose AM or PM. For an overnight span, enter the actual earlier end clock. A break is optional.</p>}
+      {isAddDays && (
+        <div class="calendar-shortcuts" role="group" aria-label="Calendar day shortcuts">
+          <button type="button" data-calendar-today>Today (local date)</button>
+          <button type="button" data-calendar-reverse>Reverse sign</button>
+          <span class="shortcut-row-title">Add calendar days</span>
+          {[7,30,90].map((days) => <button type="button" data-calendar-days={days}>+{days} days</button>)}
+          <span class="shortcut-row-title">Subtract calendar days</span>
+          {[-7,-30,-90].map((days) => <button type="button" data-calendar-days={days}>−{Math.abs(days)} days</button>)}
+          <p class="category-note" id="calendar-day-note">Choose a shortcut or enter a signed count. Start date is day zero; weekends and holidays are included.</p>
+        </div>
+      )}
+      {isSdlt && (
+        <details class="sdlt-decision">
+          <summary id="sdlt-buyer-note">Which buyer option? Check joint ownership and spouse rules.</summary>
+          <ul>
+            <li><strong>Standard:</strong> use ordinary residential rates when no higher-rate surcharge or first-time buyer relief applies. A qualifying replacement of a main home may avoid higher rates.</li>
+            <li><strong>First-time buyer:</strong> under the current rate card, every purchaser must qualify, plan to live in the home as their only or main residence and meet the £500,000 cap. For a sole purchaser, a spouse’s or civil partner’s past ownership alone is not disqualifying.</li>
+            <li><strong>Higher rates:</strong> check the separate ownership and replacement rules, including a non-purchasing spouse or civil partner unless legally or permanently separated. If higher rates apply, first-time buyer relief is unavailable.</li>
+          </ul>
+          <p>These are eligibility checks, not questions the form answers. Confirm <a href="https://www.gov.uk/hmrc-internal-manuals/stamp-duty-land-tax-manual/sdltm29845">HMRC’s first-time buyer definition</a>, <a href="https://www.gov.uk/hmrc-internal-manuals/stamp-duty-land-tax-manual/sdltm09820">spouse higher-rate rules</a> and <a href="https://www.gov.uk/hmrc-internal-manuals/stamp-duty-land-tax-manual/sdltm29811">relief conditions</a> for your circumstances.</p>
+        </details>
+      )}
       <button class="button" type="submit">Calculate</button>
     </form>
     <aside class="result" aria-live="polite">
@@ -219,6 +244,36 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
         releaseCalculation(calcState, ticket);
       }
     };
+    const markResultStale = () => {
+      if (calcState.calculation === 0) return;
+      // An in-flight result should not overwrite the notice after an edit.
+      calcState.calculation += 1;
+      calcState.inFlightKey = '';
+      if (headline.textContent !== 'Inputs changed') {
+        headline.textContent = 'Inputs changed';
+        write(['Select Calculate to update your result.']);
+      }
+    };
+    if (form?.dataset.slug === 'add-days-calculator') {
+      const start = form.querySelector('[name="startdate"]');
+      const days = form.querySelector('[name="days"]');
+      const setDate = () => {
+        const local = new Date();
+        start.value = `${String(local.getFullYear()).padStart(4,'0')}-${String(local.getMonth()+1).padStart(2,'0')}-${String(local.getDate()).padStart(2,'0')}`;
+        markResultStale();
+      };
+      form.querySelector('[data-calendar-today]').addEventListener('click', setDate);
+      form.querySelector('[data-calendar-reverse]').addEventListener('click', () => {
+        const value = Number(days.value);
+        if (days.value !== '' && Number.isFinite(value)) days.value = String(-value);
+        markResultStale();
+      });
+      form.querySelectorAll('[data-calendar-days]').forEach((button) => {
+        button.addEventListener('click', () => { days.value = button.dataset.calendarDays; markResultStale(); });
+      });
+      form.addEventListener('input', markResultStale);
+      form.addEventListener('change', markResultStale);
+    }
     if (['sales-tax-calculator', 'hours-calculator'].includes(form?.dataset.slug)) {
       const field = (name) => form.querySelector(`[name="${name}"]`);
       const label = (name) => form.querySelector(`[data-field="${name}"]`);
@@ -230,16 +285,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
         control.disabled = !show;
         if (control.tagName === 'INPUT') control.required = show && !optional;
       };
-      const markResultStale = () => {
-        if (calcState.calculation === 0) return;
-        // An in-flight result should not overwrite the notice after an edit.
-        calcState.calculation += 1;
-        calcState.inFlightKey = '';
-        if (headline.textContent !== 'Inputs changed') {
-          headline.textContent = 'Inputs changed';
-          write(['Select Calculate to update your result.']);
-        }
-      };
+
       let previousClockFormat = 24;
       const syncSales = () => {
         const mode = field('mode').value;
