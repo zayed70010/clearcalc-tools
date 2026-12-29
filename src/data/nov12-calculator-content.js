@@ -80,7 +80,7 @@ changeBase.steps = [
   'Choose percent change, percent difference, or the original value. Percent change is the sample. It uses the starting value and the new value.',
   'For a percent increase or decrease, leave the choice on percent change. Enter the starting value and the new value. The sample, 80 then 100, is a 25.00% increase. A starting value of zero is rejected.',
   'For percent difference, switch the choice. The result divides the absolute gap by the average of the two absolute values. It has no sign, and swapping the values does not change it.',
-  'To reverse a percent change, switch to the original-value choice, enter the new value, and enter the percent. A new value of 100 and a percent change of 25 returns 80. A change of −100% or lower is rejected because the divisor would be zero or negative.',
+  'To reverse a percent change, switch to the original-value choice, enter the new value, and enter the percent. A new value of 100 and a percent change of 25 returns 80. Use the signed-base percent, not the directional percent shown for a negative starting value. A change below −100% crosses zero and is reversible. Exactly −100% has no unique original when the new value is zero and has no solution otherwise.',
   'Press Calculate. The headline is the percent and a direction word, the percent difference, or the original value. The lines underneath show the inputs and the formula that was used.'
 ];
 changeBase.extraSections = [
@@ -94,7 +94,7 @@ changeBase.extraSections = [
   {
     heading: 'Worked reverse examples',
     paragraphs: [
-      'Original = new / (1 + percent / 100). A 25% increase that ends at 100 started at 80. A −20% change that ends at 80 started at 100. Those two reverses are the same pair read from opposite ends. The form’s third choice returns 80.0000 for a new value of 100 and 25%, and 100.0000 for a new value of 80 and −20%.'
+      'Original = new / (1 + percent / 100). A 25% increase that ends at 100 started at 80. A −20% change that ends at 80 started at 100. Those two reverses are the same pair read from opposite ends. The form’s third choice returns 80 for a new value of 100 and 25%, and 100 for a new value of 80 and −20%. A new value of −50 after a signed −150% change started at 100: −50 / (1 − 1.5) = 100. If the new value is 0 and the change is −100%, every nonzero original satisfies the formula, so there is no unique answer. A nonzero new value with −100%, or zero with any other percent, has no valid nonzero original.'
     ]
   }
 ];
