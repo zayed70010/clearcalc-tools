@@ -1036,7 +1036,8 @@ export const nov15FinanceContent = {
     formula: 'Payment = amount repaid × r × (1 + r)^n / ((1 + r)^n − 1)\nr = annual rate / 100 / 12, and n = years × 12\nCash received = amount repaid − upfront fee\nAPR = the rate that produces the same payment on the cash received\nThe fee is the amount you type. SBA fees are not looked up.',
     formulaNotes: [
       'The sample note rate is 8%. The sample APR is 9.078%. The gap is the $2,500 fee spread across 60 payments on $97,500 of cash.',
-      'A fee of zero on the sample loan keeps the payment at $2,027.64 and sets the APR to 8.000%. The search has nothing to add when cash received equals the amount repaid.'
+      'A fee of zero on the sample loan keeps the payment at $2,027.64 and sets the APR to 8.000%. The search has nothing to add when cash received equals the amount repaid.',
+      'For a very high upfront fee, the monthly APR search grows with payment divided by cash received; it does not cap the answer at 200%. For example, $1,000 at 10% for 12 months with a $600 fee gives $87.92 monthly, $400 received and 232.165% estimated annual APR.'
     ],
     examplesHeading: 'Worked business-loan examples',
     samples: [
@@ -1050,7 +1051,8 @@ export const nov15FinanceContent = {
       'SBA guarantee fees are not looked up. The percent depends on the program and the loan size. Type the fee from the quote.',
       'The rate is fixed and the payment is monthly. A line of credit, a daily repayment, and a rate that resets are not this formula.',
       'The APR search treats the fee as prepaid and the payment as level. A fee that is financed on top of the amount you repay should be included in the amount, not also typed as cash you never received.',
-      'A fee greater than or equal to the amount repaid is rejected, because the cash received would not be positive.'
+      'A fee greater than or equal to the amount repaid is rejected, because the cash received would not be positive.',
+      'This estimate uses unrounded, level monthly cash flows and annualizes the monthly rate by multiplying by 12. It is not a regulated loan disclosure, an effective annual yield, or a quote. If the cash-flow calculation exceeds the available numeric range, the calculator reports an error instead of clipping the APR.'
     ],
     disclaimer: 'The upfront fee is the amount you type. An SBA guarantee fee is not looked up. This is not a line of credit and not a Treasury rate.',
     faqs: [

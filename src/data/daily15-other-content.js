@@ -700,7 +700,7 @@ export const daily15OtherContent = {
     h1: 'P-Value Calculator',
     description: 'P-value calculator for a one-tail or two-tail probability. A z of 1.96 has a two-tail p of about 0.0500. A t of 2.228 with 10 degrees of freedom is also about 0.0500. The p-value is not the probability that a hypothesis is true.',
     intro: [
-      'This p-value calculator starts from a statistic you already have. A standard normal z uses the error-function approximation of Abramowitz and Stegun, formula 7.1.26, and the two-tail probability is twice the tail beyond the absolute value. A Student t statistic uses the regularized incomplete beta function. With x = degrees of freedom ÷ (degrees of freedom + t²), the two-tail probability is I_x(df ÷ 2, 1/2). The fraction is evaluated with the modified Lentz continued fraction.',
+      'This p-value calculator starts from a statistic you already have. For a standard normal z, the two-tail probability is the complementary error function erfc(|z|/√2), evaluated as the normalized upper incomplete gamma function in logarithmic form. The one-tail probability is half that. A Student t statistic uses the regularized incomplete beta function. With x = degrees of freedom ÷ (degrees of freedom + t²), the two-tail probability is I_x(df ÷ 2, 1/2). The fraction is evaluated with the modified Lentz continued fraction.',
       'The headline can be the two-tail probability or the one-tail probability. The one-tail figure is half the two-tail figure, because both distributions are symmetric. A negative statistic uses the same probabilities as its absolute value. The lines print both tails either way.',
       'A p-value is the probability, under the model you selected, of a statistic at least this far from zero if the model is centered at zero. It is not the probability that a hypothesis is true, and it is not the size of an effect. The z-score page standardizes an observation. The confidence-interval page builds a range around a mean. This page starts after the z or the t exists.'
     ],
@@ -712,13 +712,13 @@ export const daily15OtherContent = {
     ],
     howHeading: 'How the p-value is calculated',
     howItWorks: [
-      'For a z, Φ(z) is one half plus one half times the error function of z divided by the square root of 2. The two-tail probability is 2 × (1 − Φ of the absolute value), and it is kept between 0 and 1. A z of 0 has a two-tail probability of 1. A z of about 1.95996 has a two-tail probability of 0.0500. A one-tail probability of 0.0500 sits near z = 1.64485.',
+      'For a z, Φ(z) is one half plus one half times the error function of z divided by the square root of 2. The same probability is 2 × (1 − Φ of the absolute value), but evaluating the complementary error function directly avoids subtracting two nearly equal values. For example, z = 9 gives about 2.257177e-19 (two tails), not zero, and z = 40 gives 7.311787e-350. A z of 0 has a two-tail probability of 1. A z of about 1.95996 has a two-tail probability of 0.0500. A one-tail probability of 0.0500 sits near z = 1.64485.',
       'For a t, the two-tail probability is the regularized incomplete beta described above. A t of 0 has a two-tail probability of 1 at every degrees of freedom. A t of 1 with 1 degree of freedom is the Cauchy distribution, and the two-tail probability beyond 1 is 0.5. A t of 2.228138851986 with 10 degrees of freedom has a two-tail probability of 0.0500, which is the usual 5% critical value for that row. A t of 1.96 with 1,000 degrees of freedom sits close to the normal result, as it should.'
     ],
-    formula: 'Normal two-tail p = 2 × (1 − Φ(|z|))\nΦ from Abramowitz and Stegun 7.1.26\nStudent two-tail p = I_x(df / 2, 1/2)\nx = df / (df + t²)\nOne-tail p = two-tail p / 2',
+    formula: 'Normal two-tail p = 2 × (1 − Φ(|z|))\nNormal two-tail p = erfc(|z| / √2) = Q(1/2, z²/2)\nStudent two-tail p = I_x(df / 2, 1/2)\nx = df / (df + t²)\nOne-tail p = two-tail p / 2',
     formulaNotes: [
-      'The beta continued fraction is the modified Lentz method. It was checked against the Cauchy case, the t critical value at 10 degrees of freedom, and a large-df comparison with the normal tail.',
-      'The z-score page uses the same style of error function when it reports a probability next to a standardized observation. This page does not compute the z from a mean and a standard deviation. Bring the z with you.'
+      'The upper incomplete gamma is evaluated using a series for the small-argument complement and a continued fraction for the tail. The beta continued fraction is the modified Lentz method. It was checked against the Cauchy case, the t critical value at 10 degrees of freedom, and a large-df comparison with the normal tail.',
+      'The z-score page uses the same complementary-error-function calculation when it reports a probability next to a standardized observation. This page does not compute the z from a mean and a standard deviation. Bring the z with you.'
     ],
     examplesHeading: 'Worked p-value examples',
     samples: [
@@ -732,7 +732,8 @@ export const daily15OtherContent = {
       'It is not the probability that a hypothesis is true. It is a tail probability under a stated model centered at zero.',
       'It is not an effect size. A tiny p-value can belong to a tiny effect in a large sample.',
       'A one-tail probability assumes the question was one-sided. Halving a two-tail probability after seeing the sign is not a correction for having looked.',
-      'The z-score page, the confidence-interval page, and the descriptive-statistics page answer different questions. This page does not standardize a list and it does not build an interval.'
+      'The z-score page, the confidence-interval page, and the descriptive-statistics page answer different questions. This page does not standardize a list and it does not build an interval.',
+      'Very small probabilities are printed in scientific notation, including values below the ordinary floating-point range. For example, 7.311787e-350 means 7.311787 × 10⁻³⁵⁰. The numbers are estimates rounded to the displayed precision.'
     ],
     disclaimer: 'This p-value is a tail probability for a z or a t you type. It is not a hypothesis test by itself and it is not evidence of a cause.',
     faqs: [
