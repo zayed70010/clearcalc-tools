@@ -185,7 +185,7 @@ test('priority copy answers the disclosed intent and cites visible sources', () 
   assert.match(tip.examples.at(-1).paragraphs[0], /\$47\.63/);
 
   const page = readFileSync('src/pages/calculators/[slug].astro', 'utf8');
-  assert.match(page, /step=\{type === 'number' \? 'any' : undefined\}/);
+  assert.match(page, /step=\{type === 'number' \? \(isAddDays && name === 'days' \? '1' : 'any'\) : undefined\}/);
   assert.match(page, /content\.sources/);
   assert.match(page, /content\.faqs\.map/);
   assert.equal(page.includes('FAQPage'), true);
@@ -255,7 +255,7 @@ test('a second identical submit does not start another calculation, and a newer 
 
 test('step=any is only on number inputs, and whole-number rules still reject fractions', () => {
   const page = readFileSync('src/pages/calculators/[slug].astro', 'utf8');
-  assert.match(page, /step=\{type === 'number' \? 'any' : undefined\}/);
+  assert.match(page, /step=\{type === 'number' \? \(isAddDays && name === 'days' \? '1' : 'any'\) : undefined\}/);
   assert.throws(
     () => calculate('tip-calculator', { bill: 48.12, tip: 18, people: 1.5 }),
     /whole number of people/
