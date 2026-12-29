@@ -593,7 +593,7 @@ export const nov14MathB = {
     description: 'An observation of 115 with mean 100 and standard deviation 15 has z = 1. A z of 1.96 has two-tail probability 0.0500.',
     intro: [
       'A z-score counts how many standard deviations an observation sits from a mean. z = (x − mean) / standard deviation. For 115, mean 100, and standard deviation 15, z = (115 − 100) / 15 = 1. The observation is one standard deviation above the mean. The same distance below the mean, 85, is z = −1. The two-tail standard-normal probability beyond |z| = 1 is 0.3173 on this page.',
-      'The second mode starts from a z-score you already have and returns the two-tail probability. z = 1.96 has two-tail probability 0.0500 and one-tail probability 0.0250. The curve is the standard normal. The approximation is Abramowitz and Stegun 7.1.26 for the error function, then Φ(z) = ½(1 + erf(z / √2)). The two-tail probability is 2(1 − Φ(|z|)). A confidence interval is a different page. This probability is not that interval.',
+      'The second mode starts from a z-score you already have and returns the two-tail probability. z = 1.96 has two-tail probability 0.0500 and one-tail probability 0.0250. The curve is the standard normal. The two-tail probability is erfc(|z|/√2), equivalent to 2(1 − Φ(|z|)), evaluated through the normalized upper incomplete gamma function to retain very small tails. A confidence interval is a different page. This probability is not that interval.',
       'The standard deviation has to be positive, and it has to be the spread that matches the question. A sample standard deviation and a population standard deviation are not interchangeable, and this page does not choose between them. The standard-deviation calculator computes that spread from a list. For 2, 4, 4, 4, 5, 5, 7, 9 it reports 2.1381 for the sample and 2.0000 for the population. This page starts after you already have the mean and the spread.'
     ],
     steps: [
@@ -604,10 +604,10 @@ export const nov14MathB = {
     ],
     howHeading: 'How the z-score and the two-tail probability are calculated',
     howItWorks: [
-      'The z-score mode divides the signed distance from the mean by the standard deviation you typed. 115 produces z = 1. 85 produces z = −1. The two-tail probability uses the absolute value, so both of those z-scores show 0.3173. If |z| is above 12 in this mode, the page still returns the z-score and says the two-tail probability is smaller than the approximation reports. The p-value mode refuses a z-score outside −12 to 12 outright, because the approximation underflows.',
-      'Φ(z) comes from the error-function approximation, not from a printed z table. The headline for z = 1.96 is two-tail p 0.0500, and the one-tail line is 0.0250. That 0.0500 is the approximation rounded to four decimal places. A two-tail p-value is the probability of a standard-normal result at least this far from zero in either direction. It is not a statement that a study succeeded, and it is not a confidence interval.'
+      'The z-score mode divides the signed distance from the mean by the standard deviation you typed. 115 produces z = 1. 85 produces z = −1. The two-tail probability uses the absolute value, so both of those z-scores show 0.3173. If |z| is above 12 in this mode, the page still returns the z-score and directs you to the P-value calculator, which accepts statistics from −40 to 40. The p-value mode here uses the input range −12 to 12.',
+      'The symmetric tail is calculated directly instead of being subtracted from a rounded normal cumulative probability. For example, z = 9 has two-tail p about 2.2572e-19, not zero. The headline for z = 1.96 is two-tail p 0.0500, and the one-tail line is 0.0250. That 0.0500 is the approximation rounded to four decimal places. A two-tail p-value is the probability of a standard-normal result at least this far from zero in either direction. It is not a statement that a study succeeded, and it is not a confidence interval.'
     ],
-    formula: 'z = (observation − mean) / standard deviation\nThe standard deviation must be above 0\nΦ(z) = ½ (1 + erf(z / √2)), with erf from Abramowitz and Stegun 7.1.26\nTwo-tail p = 2 (1 − Φ(|z|))\nA p-value input outside −12 to 12 is rejected',
+    formula: 'z = (observation − mean) / standard deviation\nThe standard deviation must be above 0\nTwo-tail p = erfc(|z| / √2) = Q(1/2, z²/2)\nTwo-tail p = 2 (1 − Φ(|z|))\nA p-value input outside −12 to 12 is rejected',
     formulaNotes: [
       '(115 − 100) / 15 = 1. The two-tail probability beyond |z| = 1 is 0.3173. (85 − 100) / 15 = −1, with the same two-tail probability.',
       'z = 1.96 returns two-tail p 0.0500 and one-tail p 0.0250. The one-tail figure is half of the two-tail figure because the curve is symmetric.'
@@ -622,16 +622,16 @@ export const nov14MathB = {
     limitsHeading: 'What a z-score on this page does not decide',
     limits: [
       'The page does not tell you whether the standard deviation is a sample or a population figure. The divisor n − 1 versus n is chosen on the standard-deviation page, before you arrive here.',
-      'The probability is a standard-normal approximation from Abramowitz and Stegun 7.1.26. z = 1.96 prints 0.0500 to four decimal places. It is not a more precise published table, and it is not a t probability.',
-      'In the p-value mode, a z-score beyond −12 to 12 is rejected. In the z-score mode, a more extreme result still shows the z-score, and the probability line says the approximation has underflowed.',
+      'This is a numerical standard-normal probability, not a t probability. Ordinary values are rounded to four decimal places, and small tails are shown in scientific notation.',
+      'In the p-value mode, a z-score beyond −12 to 12 is rejected. In the z-score mode, a more extreme result still shows the z-score and points to the P-value calculator.',
       'A two-tail probability is not a confidence interval, not a prediction for one new observation, and not a medical or financial threshold. The confidence-interval page builds an interval from a mean, a standard deviation, and a sample size.'
     ],
     disclaimer: 'This standardizes one observation or approximates a two-tail standard-normal probability. It is not a diagnosis, a hypothesis-test decision, or medical, financial, or legal advice.',
     faqs: [
       { q: 'Why is z equal to 1 for 115, mean 100, and standard deviation 15?', a: 'z = (115 − 100) / 15 = 15 / 15 = 1. The observation is one standard deviation above the mean. The two-tail probability beyond |z| = 1 is 0.3173.' },
-      { q: 'What two-tail probability does z = 1.96 return?', a: '0.0500, printed as two-tail p 0.0500. The one-tail probability beyond 1.96 on one side is 0.0250. Both come from the error-function approximation named on the page.' },
+      { q: 'What two-tail probability does z = 1.96 return?', a: '0.0500, printed as two-tail p 0.0500. The one-tail probability beyond 1.96 on one side is 0.0250. Both come from the complementary error function named on the page.' },
       { q: 'What two-tail probability goes with an observation of 85 on this same mean and standard deviation?', a: 'z = (85 − 100) / 15 = −1. The two-tail probability uses the absolute value, so it is 0.3173, the same number as for z = 1.' },
-      { q: 'Why is a z-score beyond 12 rejected in the p-value mode?', a: 'The error-function approximation underflows past |z| = 12. The p-value mode asks for a z-score from −12 to 12. The z-score mode still returns a more extreme z and withholds the probability.' }
+      { q: 'Why is a z-score beyond 12 rejected in the p-value mode?', a: 'This page limits direct probability inputs to |z| ≤ 12. Use the P-value calculator for a statistic up to |z| = 40. The z-score mode still returns a larger z.' }
     ],
     relatedLinks: [
       { slug: 'confidence-interval-calculator', label: 'Confidence interval calculator', note: 'Mean 100, standard deviation 15, and n = 25 give 93.808 to 106.192. That is an interval for a mean. A two-tail p-value is not that interval.' },

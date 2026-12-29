@@ -567,22 +567,32 @@ function businessLoan(v) {
   const fee = nonNegative(v.fee, 'upfront fee');
   if (fee >= amount) throw new Error('The fee must be less than the amount you repay');
   const n = years * 12;
-  const payment = levelPayment(amount, rate, 12, n);
+  // Stable even for long terms, extreme rates, or very small positive rates.
+  const monthlyRate = rate / 1200;
+  const paymentFactor = (r) => r === 0 ? 1 / n : r / -Math.expm1(-n * Math.log1p(r));
+  const payment = amount * paymentFactor(monthlyRate);
   const received = amount - fee;
-  let lo = 0;
-  let hi = 2;
-  for (let i = 0; i < 80; i += 1) {
-    const mid = (lo + hi) / 2;
-    const guess = levelPayment(received, mid * 100, 12, n);
-    if (guess < payment) lo = mid;
-    else hi = mid;
+  let apr = rate;
+  if (fee > 0) {
+    // The annuity payment factor is strictly increasing and exceeds r. Thus
+    // payment / received is a mathematical upper bound on the monthly rate.
+    const ratio = payment / received;
+    if (!Number.isFinite(ratio)) throw new Error('The loan or fee is outside the supported numeric range');
+    let lo = 0;
+    let hi = ratio;
+    for (let i = 0; i < 100; i += 1) {
+      const mid = lo + (hi - lo) / 2;
+      if (paymentFactor(mid) < ratio) lo = mid;
+      else hi = mid;
+    }
+    apr = (lo + (hi - lo) / 2) * 1200;
   }
-  const apr = (lo + hi) / 2 * 100;
+  if (!Number.isFinite(payment) || !Number.isFinite(apr)) throw new Error('The loan or fee is outside the supported numeric range');
   return result(`${usd(payment)} / month`, [
     `Cash received after the upfront fee: ${usd(received)}.`,
     `Approximate APR on the cash received: ${fixed(apr, 3)}%.`,
     'The fee is whatever you type. An SBA guarantee fee is not looked up, because the percent depends on the program and the loan size. Type the fee you were quoted.',
-    'This is a fixed monthly rate. It is not a line of credit and not a Treasury rate.'
+    'This is an annualized fixed monthly cash-flow estimate, not a regulated loan disclosure, line of credit, or Treasury rate.'
   ]);
 }
 

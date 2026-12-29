@@ -1,4 +1,5 @@
 import { choice, fixed, formatBig, gcdBig, integerList, loose, nonNegative, numberList, positive, result, whole } from './nov14-shared.js';
+import { normalTwoTailLog, formatLogProbability } from './normal-tail.js';
 
 function percentError(v) {
   const measured = numFinite(v.measured, 'measured value');
@@ -322,29 +323,19 @@ function permutations(v) {
   ]);
 }
 
-function erf(x) {
-  const sign = x < 0 ? -1 : 1;
-  const ax = Math.abs(x);
-  const t = 1 / (1 + 0.3275911 * ax);
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-ax * ax);
-  return sign * y;
-}
-
 export function normalTwoTail(z) {
-  const phi = 0.5 * (1 + erf(Math.abs(z) / Math.SQRT2));
-  const p = 2 * (1 - phi);
-  return Math.min(1, Math.max(0, p));
+  return Math.exp(normalTwoTailLog(z));
 }
 
 function zScore(v) {
   const mode = choice(v.mode, [1, 2], 'Choose a z-score or a p-value');
   if (mode === 2) {
     const z = numFinite(v.z, 'z-score');
-    if (Math.abs(z) > 12) throw new Error('Enter a z-score from −12 to 12. Beyond that the two-tail probability underflows the approximation.');
-    const p = normalTwoTail(z);
-    return result(`two-tail p ${fixed(p, 4)}`, [
-      `One-tail p, the probability beyond this |z| on one side, is ${fixed(p / 2, 4)}.`,
-      'The curve is the standard normal. The approximation is Abramowitz and Stegun 7.1.26 for the error function, then Φ(z) = ½(1 + erf(z/√2)).',
+    if (Math.abs(z) > 12) throw new Error('Enter a z-score from −12 to 12, or use the P-value calculator for a larger statistic.');
+    const logP = normalTwoTailLog(z);
+    return result(`two-tail p ${formatLogProbability(logP, 4)}`, [
+      `One-tail p, the probability beyond this |z| on one side, is ${formatLogProbability(logP - Math.LN2, 4)}.`,
+      'The curve is the standard normal. The symmetric tail is erfc(|z|/√2), calculated through the normalized upper incomplete gamma function without cancellation.',
       'A two-tail p-value is the probability of a result at least this far from zero in either direction. It is not a confidence interval.',
       `z = ${loose(z, 6)}. A z of 1.96 has a two-tail probability of about 0.0500.`
     ]);
@@ -353,12 +344,12 @@ function zScore(v) {
   const mean = numFinite(v.mean, 'mean');
   const sd = positive(v.sd, 'standard deviation');
   const z = (x - mean) / sd;
-  const p = Math.abs(z) > 12 ? null : normalTwoTail(z);
+  const logP = Math.abs(z) > 12 ? null : normalTwoTailLog(z);
   return result(`z = ${loose(z, 4)}`, [
     `(${loose(x)} − ${loose(mean)}) / ${loose(sd)}`,
-    p == null
-      ? 'The two-tail probability is smaller than the approximation reports at |z| above 12.'
-      : `Two-tail standard-normal probability beyond this |z|: ${fixed(p, 4)}.`,
+    logP == null
+      ? 'The z-score is outside this page’s probability-input range; use the P-value calculator for |z| up to 40.'
+      : `Two-tail standard-normal probability beyond this |z|: ${formatLogProbability(logP, 4)}.`,
     'The standard deviation must be the one that matches the question. A sample standard deviation and a population standard deviation are not interchangeable, and this page does not choose between them.',
     'The standard-deviation calculator computes that spread from a list. This page starts after you already have the mean and the spread.'
   ]);
