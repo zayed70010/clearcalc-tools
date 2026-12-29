@@ -15,9 +15,11 @@ const { calculator } = Astro.props;
 const content = calculatorContent[calculator.slug];
 const isSalesTax = calculator.slug === 'sales-tax-calculator';
 const isHours = calculator.slug === 'hours-calculator';
+const isDownPayment = calculator.slug === 'down-payment-calculator';
+const hasModeFields = isSalesTax || isHours || isDownPayment;
 const isAddDays = calculator.slug === 'add-days-calculator';
 const isSdlt = calculator.slug === 'england-stamp-duty-calculator';
-const initialHidden = (name) => (isSalesTax && name === 'totalamount') || (isHours && ['startperiod','endperiod','addhours','addminutes'].includes(name));
+const initialHidden = (name) => (isSalesTax && name === 'totalamount') || (isHours && ['startperiod','endperiod','addhours','addminutes'].includes(name)) || (isDownPayment && name === 'cash');
 if (!content) throw new Error(`Missing page content for ${calculator.slug}`);
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -75,8 +77,8 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
       <div class="form-heading"><span class="calc-icon">{calculator.icon}</span><h2>Enter your details</h2></div>
       {isSdlt && <p class="category-note">For England and Northern Ireland. Buying in <a href={`${base}calculators/scotland-lbtt-calculator/`}>Scotland?</a> Or <a href={`${base}calculators/wales-land-transaction-tax-calculator/`}>Wales?</a> Use their own tax calculators.</p>}
       {calculator.fields.map(([name, label, type, value, suffix, fieldOptions]) => (
-        <label data-field={isSalesTax || isHours ? name : undefined} hidden={initialHidden(name)} style={initialHidden(name) ? 'display:none' : undefined}>
-          {isSalesTax || isHours ? <span data-field-label>{label}</span> : label}
+        <label data-field={hasModeFields ? name : undefined} hidden={initialHidden(name)} style={initialHidden(name) ? 'display:none' : undefined}>
+          {hasModeFields ? <span data-field-label>{label}</span> : label}
           <div class="input-wrap">
             {type === 'select' ? (
               <select name={name} disabled={initialHidden(name)} aria-describedby={isSalesTax && name === 'preset' ? 'sales-tax-rate-note' : isSdlt && name === 'buyer' ? 'sdlt-buyer-note' : undefined}>
@@ -91,6 +93,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
       ))}
       {isSalesTax && <p class="category-note" id="sales-tax-rate-note">State presets use statewide rates only. If your receipt includes city or county tax, choose “Use the percent I type” and enter the combined rate.</p>}
       {isHours && <p class="category-note" id="hours-clock-note">Use 00–23 in 24-hour mode. In 12-hour mode choose AM or PM. For an overnight span, enter the actual earlier end clock. A break is optional.</p>}
+      {isDownPayment && <p class="category-note">Enter the purchase price and the one down-payment amount or percent shown. The calculator finds the other value and the loan left.</p>}
       {isAddDays && (
         <div class="calendar-shortcuts" role="group" aria-label="Calendar day shortcuts">
           <button type="button" data-calendar-today>Today (local date)</button>
@@ -274,7 +277,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
       form.addEventListener('input', markResultStale);
       form.addEventListener('change', markResultStale);
     }
-    if (['sales-tax-calculator', 'hours-calculator'].includes(form?.dataset.slug)) {
+    if (['sales-tax-calculator', 'hours-calculator', 'down-payment-calculator'].includes(form?.dataset.slug)) {
       const field = (name) => form.querySelector(`[name="${name}"]`);
       const label = (name) => form.querySelector(`[data-field="${name}"]`);
       const setLabel = (name, text) => { label(name).querySelector('[data-field-label]').textContent = text; };
@@ -338,7 +341,13 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
           ? 'For an overnight span, enter the actual earlier end clock. A break is optional; equal start and end is zero, not 24 hours.'
           : 'Enter a duration and the result will show the landing clock and day shift. Break minutes do not apply to this mode.';
       };
-      const sync = form.dataset.slug === 'sales-tax-calculator' ? syncSales : syncHours;
+      const syncDownPayment = () => {
+        const byCash = field('mode').value === '2';
+        showField('percent', !byCash);
+        showField('cash', byCash);
+      };
+      const sync = form.dataset.slug === 'sales-tax-calculator' ? syncSales
+        : form.dataset.slug === 'hours-calculator' ? syncHours : syncDownPayment;
       const onEdit = () => { sync(); markResultStale(); };
       sync();
       form.addEventListener('input', onEdit);

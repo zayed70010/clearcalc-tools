@@ -1689,26 +1689,36 @@ function percentageChangeResult(v) {
   if (mode === 3) {
     if (!Number.isFinite(v.next)) throw new Error('Enter the new value');
     if (!Number.isFinite(v.percent)) throw new Error('Enter the percent change');
-    if (v.percent <= -100) throw new Error('A percent change of −100% or lower cannot be reversed to a finite original. The divisor would be zero or negative.');
-    const original = v.next / (1 + v.percent / 100);
-    const check = original === 0 ? null : (v.next - original) / original * 100;
+    if (v.percent === -100) {
+      if (v.next === 0) throw new Error('A −100% change to zero has infinitely many nonzero original values; there is no unique original.');
+      throw new Error('A −100% change must end at zero, so there is no original for this new value.');
+    }
+    if (v.next === 0) throw new Error('A zero new value requires a −100% signed change from a nonzero original.');
+    // Adding the percent to 100 before division avoids cancellation near −100%.
+    // A negative factor is valid for signed values that cross zero.
+    const multiplier = (100 + v.percent) / 100;
+    const original = v.next / multiplier;
+    if (!Number.isFinite(original) || original === 0) throw new Error('The original is outside the supported numeric range.');
+    const check = (v.next / original - 1) * 100;
+    if (!Number.isFinite(check) || Math.abs(check - v.percent) > Math.max(1e-10, Math.abs(v.percent) * 1e-12)) {
+      throw new Error('The original cannot be reversed accurately within the supported numeric range.');
+    }
     return {
       headline: number(original, 4),
       details: [
         `New value: ${number(v.next, 4)}`,
         `Percent change applied to the original: ${percent(v.percent)}%`,
         `Original = new / (1 + percent / 100).`,
-        check == null
-          ? 'The original is zero, so the forward percent change is undefined.'
-          : `Check: the percent change from this original to the new value is ${percent(check)}%.`,
-        'This is the reverse of percent change, not of percent difference. A 25% increase that lands on 100 started at 80. A −20% change that lands on 80 started at 100.',
+        `Check: the signed-base percent change from this original to the new value is ${percent(check)}%.`,
+        ...(original < 0 ? [`Directional change using the absolute original value: ${percent(check === 0 ? 0 : -check)}%. The reverse calculation uses the signed-base percent, not this directional percent.`] : []),
+        'This is the reverse of signed-base percent change, not of percent difference. A 25% increase that lands on 100 started at 80. A −20% change that lands on 80 started at 100. A change below −100% crosses zero.',
         'The percent field is ignored for percent change and percent difference. Those modes use the two value boxes.'
       ]
     };
   }
   if (!Number.isFinite(v.old) || !Number.isFinite(v.next)) throw new Error('Enter a starting value and a new value');
   if (v.old === 0) throw new Error('Percent change from zero is undefined. Enter a starting value other than zero.');
-  const change = (v.next - v.old) / v.old * 100;
+  const change = v.next === v.old ? 0 : (v.next - v.old) / v.old * 100;
   const direction = v.next > v.old ? 'increase' : v.next < v.old ? 'decrease' : 'no change';
   return {
     headline: `${percent(change)}% ${direction}`,
@@ -1719,8 +1729,9 @@ function percentageChangeResult(v) {
       `Direction: ${direction}. The new value is ${v.next === v.old ? 'equal to' : v.next > v.old ? 'greater than' : 'less than'} the starting value.`,
       'Percent change = (new − old) / old × 100. The sign follows that division. When the starting value is negative, a rise in the value can still produce a negative percent, because the base is negative. The direction word follows the comparison of the two values, not the sign of the percent.',
       v.old < 0
-        ? 'The starting value is negative. Read the direction word together with the percent.'
+        ? 'The starting value is negative. The headline uses the signed starting value. Read the direction word together with the percent.'
         : 'The starting value is positive, so a positive percent is an increase and a negative percent is a decrease.',
+      ...(v.old < 0 ? [`Directional change using the absolute starting value: ${percent(change === 0 ? 0 : -change)}% (${direction}). This uses |old| instead of old; the original-value mode uses the signed-base percent from the headline.`] : []),
       'Percent difference uses the average of the two absolute values and has no sign. Finding the original from a new value and a percent uses the third choice on the form. This result is percent change.'
     ]
   };

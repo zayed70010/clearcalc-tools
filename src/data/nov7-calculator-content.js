@@ -213,12 +213,12 @@ export const nov7CalculatorContent = {
     howItWorks: [
       'Subtract the starting value from the new value. Divide by the starting value. Multiply by 100. The sign of that result is the sign of the headline percent. Separately, compare the two values. If the new value is greater, the direction is increase. If it is smaller, the direction is decrease. If they are equal, the direction is no change.',
       'When the starting value is positive, the sign and the direction agree. From 40 to 0 the headline is −100.00% decrease. From 50 to 50 it is 0.00% no change. From 100 to 80 it is −20.00% decrease. From 80 to 100 it is 25.00% increase. None of those four is a tip, a discount, or a sales-tax rate. A 20% discount on $100 leaves $80.00 on the discount page. The change from 100 to 80 is the same −20% only because the base is the original price.',
-      'When the starting value is negative, the sign and the direction can disagree. From −100 to −50 the value rose, so the direction is increase, but (−50 − −100) / −100 × 100 is −50. The headline is −50.00% increase. The detail line says the starting value is negative and tells you to read the direction word with the percent. A positive base does not need that warning. A starting value of exactly zero stops the calculation.'
+      'When the starting value is negative, the sign and the direction can disagree. From −100 to −50 the value rose, so the direction is increase, but (−50 − −100) / −100 × 100 is −50. The headline is −50.00% increase. The detail line labels the signed-base result and also shows the directional change using the absolute starting value: (−50 − (−100)) / 100 × 100 = +50%. The two conventions answer different questions; use the signed-base percent to reverse the calculation. A positive base does not need that warning. A starting value of exactly zero stops the calculation.'
     ],
     formula: 'Percent change = (new − old) / old × 100\nDirection = increase if new > old, decrease if new < old, no change if they are equal\nOld must not be zero\nThe sign of the percent follows the division\nThe direction word follows the comparison of the two values',
     formulaNotes: [
       'The percent displays with two decimal places. A change from 3 to 4 is 33.333…%, which displays as 33.33% increase. The difference line keeps up to four decimal places.',
-      'A negative base is the case where a negative percent can still be an increase. The page does not flip the sign to force them to agree. It prints both and explains which rule made each one.'
+      'A negative base is the case where a negative percent can still be an increase. The signed-base headline stays unchanged. For a negative original, the detail line also shows (new − old) / |old| × 100, a directional comparison whose sign agrees with the movement of the numbers. State the convention when quoting a result, especially across zero.'
     ],
     examplesHeading: 'Worked percent-change examples',
     examples: [
@@ -240,7 +240,7 @@ export const nov7CalculatorContent = {
         title: 'A negative starting value',
         paragraphs: [
           'Starting value −100, new value −50. The value increased by 50, from a more negative number toward zero. The formula still divides by −100, so the percent is −50.00%, and the direction word is increase. The headline is −50.00% increase.',
-          'Read both parts. Quoting only −50% would sound like a fall. The direction word is there because the base is negative. A positive starting value does not produce this split. From 100 to 50 is −50.00% decrease, and there the sign and the word agree.'
+          'Read both parts. Quoting only −50% would sound like a fall; the absolute-base directional comparison is +50%, using 100 as the denominator. The direction word is there because the base is negative. A positive starting value does not produce this split. From 100 to 50 is −50.00% decrease, and there the sign and the word agree.'
         ]
       }
     ],
