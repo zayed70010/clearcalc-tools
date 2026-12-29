@@ -4,12 +4,50 @@ const money = (value) => new Intl.NumberFormat('en-US', { style: 'currency', cur
 const usdCents = (cents) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
 const number = (value, digits = 2) => new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(value);
 const percent = (value) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
-const rateText = (value) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(value);
+const rateText = (value) => {
+  const text = String(value);
+  if (text.includes('e')) return text; // keep very small custom rates visible
+  const [whole, fraction = ''] = text.split('.');
+  return `${whole}.${fraction.padEnd(2, '0')}`;
+};
 const threePlaces = (value) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(value);
 
 function nonNegativeCents(value, label) {
   if (!Number.isFinite(value) || value < 0) throw new Error(`Enter a ${label} of zero or more`);
   return Math.round(value * 100);
+}
+
+// Sales Tax's stated single-rule nearest-cent estimate must not round a
+// decimal half-cent down because of binary multiplication. Use the canonical
+// decimal spelling of each already validated numeric input (including e notation).
+function salesDecimalRatio(value) {
+  const [mantissa, exponent = '0'] = String(value).split('e');
+  const [whole, fraction = ''] = mantissa.split('.');
+  const numerator = BigInt(whole + fraction);
+  const scale = fraction.length - Number(exponent);
+  return scale < 0
+    ? [numerator * 10n ** BigInt(-scale), 1n]
+    : [numerator, 10n ** BigInt(scale)];
+}
+function roundSalesRatio(numerator, denominator) {
+  const q = numerator / denominator;
+  return q + (2n * (numerator % denominator) >= denominator ? 1n : 0n);
+}
+function safeSalesCents(cents) {
+  if (cents < 0n || cents > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new Error('Enter amounts within the supported cent precision');
+  }
+  return Number(cents);
+}
+function salesAmountCents(value, label) {
+  if (!Number.isFinite(value) || value < 0) throw new Error(`Enter a ${label} of zero or more`);
+  const [n, d] = salesDecimalRatio(value);
+  return safeSalesCents(roundSalesRatio(n * 100n, d));
+}
+const salesWholeDollar = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+function salesUsdCents(cents) {
+  const exact = BigInt(cents);
+  return `${salesWholeDollar.format(exact / 100n)}.${String(exact % 100n).padStart(2, '0')}`;
 }
 
 const SALES_TAX_BY_CODE = Object.fromEntries(SALES_TAX_PRESETS.map(([code, name, rate]) => [code, { name, rate }]));
@@ -43,11 +81,10 @@ function salesTaxRate(preset, typedRate) {
 }
 
 export function calculateSalesTax(v) {
-  const amount = nonNegativeCents(v.amount, 'amount');
+  const amount = salesAmountCents(v.amount, 'amount');
   const mode = Number(v.mode);
   if (mode === 3) {
-    const total = nonNegativeCents(v.totalamount, 'tax-inclusive total');
-    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(total)) throw new Error('Enter amounts within the supported cent precision');
+    const total = salesAmountCents(v.totalamount, 'tax-inclusive total');
     if (amount <= 0) throw new Error('Enter a pre-tax price above zero to find the rate');
     if (total < amount) throw new Error('The tax-inclusive total must not be smaller than the pre-tax price');
     const tax = total - amount;
@@ -56,10 +93,10 @@ export function calculateSalesTax(v) {
     return {
       headline: `${shown}% observed tax rate`,
       details: [
-        `Sales tax: ${usdCents(tax)}`,
-        `Price before tax: ${usdCents(amount)}`,
-        `Tax-inclusive total: ${usdCents(total)}`,
-        `Rate from the receipt: (${usdCents(tax)} ÷ ${usdCents(amount)}) × 100 = ${shown}%.`,
+        `Sales tax: ${salesUsdCents(tax)}`,
+        `Price before tax: ${salesUsdCents(amount)}`,
+        `Tax-inclusive total: ${salesUsdCents(total)}`,
+        `Rate from the receipt: (${salesUsdCents(tax)} ÷ ${salesUsdCents(amount)}) × 100 = ${shown}%.`,
         'This is the observed rate on the rounded receipt amounts, not a lookup of the legal local tax rate. Cent rounding, exempt items, discounts, fees, or tips can change the observed percentage.',
         'The statewide menu and typed rate are ignored in this mode. Compare a taxable subtotal and its total including tax only.'
       ]
@@ -67,14 +104,17 @@ export function calculateSalesTax(v) {
   }
   if (mode !== 1 && mode !== 2) throw new Error('Choose add tax, remove tax, or find the rate from a receipt');
   const { rate, note } = salesTaxRate(String(v.preset), v.rate);
+  const [rateNumerator, rateDenominator] = salesDecimalRatio(rate);
+  const divisor = rateDenominator * 100n;
+  const taxFor = preTax => roundSalesRatio(BigInt(preTax) * rateNumerator, divisor);
   if (mode === 1) {
-    const tax = Math.round(amount * rate / 100);
-    const total = amount + tax;
+    const tax = safeSalesCents(taxFor(amount));
+    const total = safeSalesCents(BigInt(amount) + BigInt(tax));
     return {
-      headline: `${usdCents(total)} total`,
+      headline: `${salesUsdCents(total)} total`,
       details: [
-        `Sales tax: ${usdCents(tax)}`,
-        `Price before tax: ${usdCents(amount)}`,
+        `Sales tax: ${salesUsdCents(tax)}`,
+        `Price before tax: ${salesUsdCents(amount)}`,
         `Rate used: ${rateText(rate)}%`,
         amount === 0 ? 'Tax as a share of the price: the price is zero, so that share is undefined.' : `Tax as a share of the price: ${percent(tax / amount * 100)}%`,
         total === 0 ? 'Tax as a share of the total: the total is zero.' : `Tax as a share of the total: ${percent(tax / total * 100)}%`,
@@ -83,18 +123,27 @@ export function calculateSalesTax(v) {
       ]
     };
   }
-  const preTax = Math.round(amount / (1 + rate / 100));
+  const preTax = safeSalesCents(roundSalesRatio(BigInt(amount) * divisor, divisor + rateNumerator));
   const tax = amount - preTax;
+  // Reverse division finds a nearest-cent base estimate. Some receipt totals
+  // lie between the totals the forward single-rate cent rounding can produce.
+  const reconstructedTax = taxFor(preTax);
+  const reconstructedTotal = BigInt(preTax) + reconstructedTax;
+  const roundingGap = reconstructedTotal !== BigInt(amount);
   return {
-    headline: `${usdCents(preTax)} before tax`,
+    headline: `${salesUsdCents(preTax)} before tax`,
     details: [
-      `Sales tax inside the total: ${usdCents(tax)}`,
-      `Tax-inclusive total: ${usdCents(amount)}`,
+      `Sales tax inside the total: ${salesUsdCents(tax)}`,
+      `Tax-inclusive total: ${salesUsdCents(amount)}`,
       `Rate used: ${rateText(rate)}%`,
       preTax === 0 ? 'Tax as a share of the price: the price before tax rounds to zero.' : `Tax as a share of the price: ${percent(tax / preTax * 100)}%`,
       amount === 0 ? 'Tax as a share of the total: the total is zero.' : `Tax as a share of the total: ${percent(tax / amount * 100)}%`,
       note,
-      'The price before tax is the total divided by 1 plus the rate, rounded to the nearest cent. The tax is the total minus that price. On a total that was built by this same rounding, the reverse returns the price the forward calculation started from.'
+      'The price before tax is the total divided by 1 plus the rate, rounded to the nearest cent. The tax is the total minus that price. On a total that was built by this same rounding, the reverse returns the price the forward calculation started from.',
+      ...(roundingGap ? [
+        `Rounded estimate: adding ${salesUsdCents(reconstructedTax)} tax at the selected rate to ${salesUsdCents(preTax)} gives ${salesUsdCents(reconstructedTotal)}, not the entered ${salesUsdCents(amount)}. The ${salesUsdCents(tax)} tax shown above is the residual needed to match the receipt total.`,
+        'Separate item rounding, different taxable items or local rates, discounts, or non-tax charges can cause a gap. This estimate does not identify a legal tax rate; check the receipt and applicable rate.'
+      ] : [])
     ]
   };
 }
