@@ -27,6 +27,7 @@ const hasBannerAds = import.meta.env.CLEARCALC_ADSTERRA_PILOT === '1' && (route 
     <meta name="description" content={description} />
     {robots && <meta name="robots" content={robots} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 64x64 128x128" href={`${base}favicon.ico`} />
     <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon-32.png`} />
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <link rel="apple-touch-icon" sizes="180x180" href={`${base}apple-touch-icon.png`} />

@@ -44,3 +44,16 @@ html.analytics-consent-known #analytics-consent{display:none !important}
 }
 
 .tool-breadcrumb{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.35rem;font-size:.88rem;color:var(--muted);margin:0 0 .65rem}.tool-breadcrumb a{color:var(--green);text-underline-offset:.2em}.tool-breadcrumb [aria-current=page]{overflow-wrap:anywhere}
+
+/* Controls rendered only on the Add Days and England SDLT forms. */
+.calendar-shortcuts { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 12px; }
+.calendar-shortcuts button { font:inherit; font-size:.875rem; font-weight:700; min-height:44px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:var(--soft); color:var(--ink); cursor:pointer; }
+.calendar-shortcuts button:focus-visible, .sdlt-decision summary:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.shortcut-row-title { width:100%; font-size:.85rem; font-weight:700; color:var(--muted); }
+.calendar-shortcuts .category-note { margin:0; font-size:.875rem; }
+.sdlt-decision { margin:0 0 14px; padding:12px; border:1px solid var(--line); border-radius:8px; font-size:.875rem; color:var(--ink); }
+.sdlt-decision summary { cursor:pointer; font-weight:700; }
+.sdlt-decision ul { padding-inline-start:20px; }
+.sdlt-decision li { margin-block:8px; }
+.sdlt-decision p { margin-bottom:0; }
+.sdlt-decision a { color:var(--green); }

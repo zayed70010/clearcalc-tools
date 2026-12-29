@@ -149,7 +149,7 @@ export function applyDaily19Deepening(content) {
   });
   days.title = 'Add Days to a Date Calculator | ClearCalc';
   days.h1 = 'Add Days to a Date Calculator';
-  days.description = 'Add days to a date, or subtract them. 1 January 2026 plus 90 days is 1 April 2026. 31 December 2026 plus 1 day is 1 January 2027. The count is civil calendar days, including weekends and a leap day. It is not a working-days calculator.';
+  days.description = 'Add days to a date, or subtract from today or a date you choose. 1 January 2026 + 90 days = 1 April 2026. Includes signed presets and the result weekday.';
   days.intro.push(
     'Adding days means date plus a whole number of civil days. The start date is day zero. 31 January 2026 plus 1 day is 1 February 2026, a month rollover. 31 December 2026 plus 1 day is 1 January 2027, a year rollover. 28 February 2024 plus 1 day is 29 February 2024 because 2024 is a leap year. The same step in 2026 lands on 1 March, because 2026 has no 29 February. Subtracting is a negative count: 1 March 2024 minus 1 day returns to the leap day.',
     'These are calendar days, not working days. Weekends and holidays stay in the count. A deadline of 10 working days is a different date from 10 calendar days, and it depends on which country’s holidays you drop. The date-difference page counts the gap between two dates. The US business-days, UK working-days, and Canada business-days pages are the ones that can skip weekends and holidays. This page does not become one of them.'

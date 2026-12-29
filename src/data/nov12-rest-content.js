@@ -1045,7 +1045,7 @@ export const nov12RestContent = {
     relatedLinks: [
       { slug: 'date-difference-calculator', label: 'Date difference calculator', note: 'Elapsed days between two dates. It does not name the weekday of a single date as the headline.' },
       { slug: 'week-number-calculator', label: 'ISO week number calculator', note: '1 January 2026 is ISO week 1 of 2026. The weekday and the week number are different questions.' },
-      { slug: 'add-days-calculator', label: 'Add days calculator', note: 'Moves a date forward or backward. This page tells you what weekday you landed on only if you come back and ask.' }
+      { slug: 'add-days-calculator', label: 'Add days calculator', note: 'Moves a date forward or backward and names the weekday of the result.' }
     ]
   }),
   'week-number-calculator': page({
