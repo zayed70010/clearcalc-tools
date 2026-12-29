@@ -4484,16 +4484,26 @@ function weightResult(v) {
 }
 
 function addDaysResult(v) {
-  const start = parseCalendarDate(v.startdate, 'start date');
+  // Civil dates are independent of local clock changes (including skipped dates).
+  // setUTCFullYear avoids Date's special 1900 offset for years 00–99.
+  if (typeof v.startdate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.startdate)) throw new Error('Enter a start date');
+  const [year, month, day] = v.startdate.split('-').map(Number);
+  const start = new Date(0);
+  start.setUTCFullYear(year, month - 1, day);
+  if (year < 1 || start.getUTCFullYear() !== year || start.getUTCMonth() !== month - 1 || start.getUTCDate() !== day) throw new Error('Enter a real start date from year 0001 to 9999');
   if (!Number.isInteger(v.days) || v.days < -36500 || v.days > 36500) throw new Error('Enter a whole number of days from -36500 to 36500');
-  const end = addCalendarDays(start, v.days);
-  const elapsed = calendarDaysBetween(start, end);
+  const end = new Date(start.getTime() + v.days * 86400000);
+  if (end.getUTCFullYear() < 1 || end.getUTCFullYear() > 9999) throw new Error('The result must be between years 0001 and 9999');
+  const elapsed = (end.getTime() - start.getTime()) / 86400000;
+  const formatCivil = (date) => `${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+  const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return {
-    headline: formatCalendarDate(end),
+    headline: formatCivil(end),
     details: [
-      `Start: ${formatCalendarDate(start)}`,
+      `Start: ${formatCivil(start)}`,
       `Days added: ${v.days}`,
       `Elapsed days from the start to the result: ${elapsed}`,
+      `Result weekday: ${weekdays[end.getUTCDay()]}`,
       v.days < 0 ? 'A negative count moves backward. The result is the date that many days before the start.' : 'The start date itself is day zero. Adding 1 lands on the next calendar date.',
       'The count is calendar days, including weekends. It does not skip bank holidays or federal holidays.',
       'February 29 is included when the span crosses it. Adding 365 days from 1 January 2024 lands on 31 December 2024 because 2024 is a leap year.'
