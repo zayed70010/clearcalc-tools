@@ -2,6 +2,7 @@
 // A rate the visitor types is never replaced with a guessed market rate.
 
 import { choice, fixed, loose, nonNegative, num, positive, result, usd, whole } from './nov14-shared.js';
+import { normalTwoTailLog, formatLogProbability } from './normal-tail.js';
 
 const US_SINGLE = [[1_240_000, 1000], [5_040_000, 1200], [10_570_000, 2200], [20_177_500, 2400], [25_622_500, 3200], [64_060_000, 3500], [Infinity, 3700]];
 const US_JOINT = [[2_480_000, 1000], [10_080_000, 1200], [21_140_000, 2200], [40_355_000, 2400], [51_245_000, 3200], [76_870_000, 3500], [Infinity, 3700]];
@@ -802,36 +803,34 @@ export function regularizedBeta(a, b, x) {
   return 1 - front * betacf(b, a, 1 - x) / b;
 }
 
-function normalTwoTail(z) {
-  const ax = Math.abs(z);
-  const t = 1 / (1 + 0.3275911 * ax / Math.SQRT2);
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-0.5 * ax * ax);
-  const phi = 0.5 * (1 + y);
-  return Math.min(1, Math.max(0, 2 * (1 - phi)));
-}
-
 function pValue(v) {
   const distribution = choice(v.distribution, [1, 2], 'Choose a normal z or a t statistic');
   const tail = choice(v.tail, [1, 2], 'Choose a two-tail or one-tail headline');
   const statistic = num(v.statistic, 'statistic');
   if (Math.abs(statistic) > 40) throw new Error('Enter a statistic from −40 to 40');
-  let two;
+  let logTwo;
   let method;
   if (distribution === 1) {
-    two = normalTwoTail(statistic);
-    method = 'Normal two-tail probability from Abramowitz and Stegun 7.1.26 for the error function, then 2 × (1 − Φ(|z|)).';
+    logTwo = normalTwoTailLog(statistic);
+    method = 'Normal two-tail probability is erfc(|z|/√2), evaluated as the normalized upper incomplete gamma Q(1/2, z²/2) in logarithmic form. This avoids subtracting two nearly equal numbers.';
   } else {
     const df = whole(v.df, 1, 100000, 'degrees of freedom');
     const x = df / (df + statistic * statistic);
-    two = regularizedBeta(df / 2, 0.5, x);
+    const a = df / 2, b = 0.5;
+    // The direct lower-beta branch is retained in log space to avoid
+    // reporting a false zero for extreme t and large degrees of freedom.
+    if (x < (a + 1) / (a + b + 2)) {
+      const lnBeta = logGamma(a) + logGamma(b) - logGamma(a + b);
+      logTwo = a * Math.log(x) + b * Math.log1p(-x) - lnBeta + Math.log(betacf(a, b, x) / a);
+    } else logTwo = Math.log(regularizedBeta(a, b, x));
     method = `Student’s t two-tail probability is the regularized incomplete beta I_x(${loose(df / 2, 4)}, 0.5), with x = ${df} / (${df} + t²). The fraction uses the modified Lentz continued fraction.`;
   }
-  const one = two / 2;
-  const shown = tail === 1 ? two : one;
+  const logOne = logTwo - Math.LN2;
+  const shown = tail === 1 ? logTwo : logOne;
   const label = tail === 1 ? 'two-tail p' : 'one-tail p';
-  return result(`${label} = ${shown < 0.0001 ? shown.toExponential(4) : fixed(shown, 4)}`, [
-    `Two-tail p: ${two < 0.0001 ? two.toExponential(6) : fixed(two, 6)}`,
-    `One-tail p, beyond |statistic| on one side: ${one < 0.0001 ? one.toExponential(6) : fixed(one, 6)}`,
+  return result(`${label} = ${formatLogProbability(shown, 4)}`, [
+    `Two-tail p: ${formatLogProbability(logTwo, 6)}`,
+    `One-tail p, beyond |statistic| on one side: ${formatLogProbability(logOne, 6)}`,
     method,
     `Statistic: ${loose(statistic, 6)}.${distribution === 2 ? ` Degrees of freedom: ${whole(v.df, 1, 100000, 'degrees of freedom')}.` : ' The t degrees of freedom are ignored for a z statistic.'}`,
     'A p-value is the probability, under the stated model, of a statistic at least this far from zero. It is not the probability that the hypothesis is true, and it is not a measure of how large an effect is.',
