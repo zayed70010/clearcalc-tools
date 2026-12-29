@@ -76,7 +76,7 @@ test('real mobile form preserves regular mode and distinguishes cross-zero rever
       const set=(name,value)=>page.$eval(`input[name="${name}"]`,(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))},String(value));
       const submit=async(headline,detail)=>{
         await page.click('form.calculator button[type="submit"]');
-        await page.waitForFunction(t=>document.querySelector('#result-headline').textContent===t,{},headline);
+        await page.waitForFunction((t,pattern,flags)=>document.querySelector('#result-headline').textContent===t && (!pattern || new RegExp(pattern,flags).test(document.querySelector('#result-details').textContent)),{},headline,detail?.source ?? '',detail?.flags ?? '');
         if(detail)assert.match(await page.$eval('#result-details',el=>el.textContent),detail);
       };
       await submit('25.00% increase');
