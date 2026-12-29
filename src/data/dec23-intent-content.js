@@ -2,11 +2,19 @@
 export function applyDec23IntentContent(content) {
   const sales = content['sales-tax-calculator'];
   sales.title = 'Sales Tax Calculator by State: Plus Tax or Reverse | ClearCalc';
-  sales.description = 'Find price plus tax or find the pre-tax amount from a receipt. Use a typed combined rate or 2026 statewide base rates. $100 at 8.25% totals $108.25.';
+  sales.description = 'Add sales tax, reverse a receipt total, or find the observed tax rate from before-tax and total amounts. $100 at 8.25% totals $108.25. Includes 2026 statewide rates.';
   sales.intro.splice(0, 4,
     'To add sales tax, multiply the pre-tax price by the rate, round to the nearest cent, and add the tax. $100 at 8.25% is $8.25 tax and $108.25 total; $130 at 7% is $9.10 tax and $139.10 total.',
     'To reverse sales tax, divide the receipt total by 1 plus the rate as a decimal. $108.25 at 8.25% gives $100.00 before tax. A $200 receipt at the same rate gives $184.76 before tax and $15.24 tax. Use the actual combined city/county rate if applicable; the state menu only provides statewide base rates as of 1 July 2026. For VAT or GST use the relevant country calculator.');
   sales.howItWorks.splice(0, 1);
+  sales.intro.splice(2, 0, 'If you know both the taxable subtotal and the total including sales tax, choose Find the rate from a receipt. For example, $70.00 before tax and $74.55 with tax gives $4.55 of tax and an observed rate of 6.50%. The state menu and typed rate are not used in that mode. A total that includes a tip, fee, discount adjustment, or exempt goods cannot reliably reveal the local legal rate.');
+  sales.steps[0] = 'Choose a price before tax to add tax, a total that already includes tax to remove it, or Find the rate from a receipt when you have both amounts. The sample is $100 before tax.';
+  sales.steps[1] += ' For Find the rate, enter both the taxable subtotal and the tax-inclusive total; the state and rate fields disappear.';
+  sales.steps[2] += ' Finding the rate calculates (total − taxable subtotal) ÷ taxable subtotal × 100 and shows the tax paid.';
+  sales.steps[3] += ' In the receipt-rate mode the result is an observed percentage after cent rounding, not a local rate lookup.';
+  sales.formula += '\nObserved tax rate = (tax-inclusive total − pre-tax price) ÷ pre-tax price × 100';
+  sales.faqs.push({q:'How do I find the sales tax percentage from a receipt?',a:'Subtract the taxable subtotal from the total including tax, divide by the taxable subtotal, then multiply by 100. $74.55 minus $70 is $4.55; $4.55 divided by $70 times 100 is 6.50%. This calculator accepts a positive pre-tax price and a total at least that large. Rounding or non-tax charges can make the observed rate differ from the legal rate.'});
+
   const stamp = content['england-stamp-duty-calculator'];
   stamp.description = 'Calculate Stamp Duty Land Tax in England and Northern Ireland in 2026. Compare standard, first-time buyer and second home rates, including non-UK residents.';
   const example = stamp.intro.splice(2, 1)[0];

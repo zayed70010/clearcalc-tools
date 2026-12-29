@@ -6,28 +6,28 @@ export const nov13ToolsA = {
     repeatExamplesInExplanation: false,
     title: 'Hours Calculator: Time Between Two Clocks, or Add and Subtract | ClearCalc',
     h1: 'Hours Calculator',
-    description: 'Hours calculator for the time between two clock times, including across midnight, and for adding or subtracting a duration. 09:15 to 17:45 is 8 hours 30 minutes. 22:30 plus 3 hours 45 minutes is 02:15.',
+    description: 'Calculate hours between AM/PM or 24-hour times, including midnight and optional unpaid breaks, or add and subtract a duration. 09:15 to 17:45 is 8 hours 30 minutes.',
     intro: [
-      'This hours calculator answers two clock questions the time-card page does not. The first is the length of time from a start to an end, including a shift that crosses midnight. The second is the clock you land on when you add or subtract a duration. 09:15 to 17:45 is 8 hours 30 minutes, which is 8.5000 decimal hours. 22:30 plus 3 hours 45 minutes lands at 02:15 on the next day.',
-      'The time-card calculator is a same-day shift with an unpaid break, and it does not roll a night shift into the next day. This page has no break and no wage. The date-difference calculator counts calendar days, not hours and minutes inside a day. Add-days moves a date by whole days and never looks at a clock.',
-      'Times use a 24-hour clock. 17:45 is 5:45 in the afternoon. The form does not accept 5 with a pm switch. Type 17. Minutes run from 0 to 59. A duration used for adding or subtracting can be many hours, up to 1,000, because the question is sometimes “three days and a bit from now” rather than a single shift.'
+      'This hours calculator answers two common clock questions. The first is the length of time from a start to an end, including a shift that crosses midnight. The second is the clock you land on when you add or subtract a duration. 09:15 to 17:45 is 8 hours 30 minutes, which is 8.5000 decimal hours. 22:30 plus 3 hours 45 minutes lands at 02:15 on the next day.',
+      'Unlike the same-day time-card calculator, this page can handle an overnight gap and an optional unpaid break. From 9 AM to 5:30 PM with 30 break minutes, the elapsed time is 510 minutes and the net time is 480 minutes, or 8.0000 hours. Neither page calculates wages. The date-difference calculator counts calendar days, not hours and minutes inside a day. Add-days moves a date by whole days and never looks at a clock.',
+      'Choose the 24-hour clock or the 12-hour AM/PM clock. 17:45 and 5:45 PM are the same time. 12 AM is midnight and 12 PM is noon. Minutes run from 0 to 59. A duration used for adding or subtracting can be many hours, up to 1,000, because the question is sometimes “three days and a bit from now” rather than a single shift.'
     ],
     steps: [
       'Choose hours between two times, add a duration, or subtract a duration. The sample is the gap from 09:15 to 17:45.',
-      'Enter the start hour and minute. Hours are 0 to 23. 0 is midnight at the start of the day.',
-      'For a gap, enter the end hour and minute. If the end is earlier than the start, the page treats the end as the next day.',
-      'For add or subtract, enter the duration hours and minutes. The end boxes are ignored in those two modes.',
-      'Press Calculate. A gap headline is hours and minutes. An add or subtract headline is the landing clock, and a line says whether that clock is the same day, a later day, or an earlier day.'
+      'Choose the clock format and enter the start hour and minute. In 24-hour mode use 0–23. In 12-hour mode use 1–12 with AM or PM.',
+      'For a gap, enter the end time, with its AM/PM choice if needed. If the end is earlier than the start, the page treats it as next day. Enter unpaid break minutes or leave the break at zero.',
+      'For add or subtract, enter the duration hours and minutes. The end and break inputs are hidden and ignored in these modes.',
+      'Press Calculate. A gap headline is net hours and minutes, followed by net HH:MM, decimal hours, and the elapsed and break minutes. An add or subtract headline is the landing clock, and a line says whether that clock is the same day, a later day, or an earlier day.'
     ],
     howHeading: 'How the hours and the landing clock are counted',
     howItWorks: [
-      'A clock time becomes minutes from midnight: hour × 60 + minute. The gap is end minus start. When the end is smaller, 1,440 minutes are added first, and the note says the span crosses midnight. 22:00 to 06:30 is 8 hours 30 minutes, the same length as 09:15 to 17:45, but only the first of those two crosses midnight.',
-      'Decimal hours are the total minutes divided by 60, shown to four decimal places. 8 hours 30 minutes is 8.5000. A payroll system that wants hundredths of an hour can read that line. This page still does not multiply by a rate. Overtime and a break belong on the other work pages.',
+      'A clock time becomes minutes from midnight: hour × 60 + minute. The elapsed gap is end minus start. When the end is smaller, 1,440 minutes are added first, and the note says the span crosses midnight. 22:00 to 06:30 is 8 hours 30 minutes, the same length as 09:15 to 17:45, but only the first of those two crosses midnight.',
+      'Net minutes are elapsed minutes minus the unpaid break, which may be zero. Decimal hours are net minutes divided by 60, shown to four decimal places. 8 hours 30 minutes is 8.5000. A payroll system that wants hundredths of an hour can read that line. This page still does not multiply by a rate. The calculator does not determine the wage, overtime, or employer break policy.',
       'Adding a duration moves the minute count forward. Subtracting moves it backward. The landing clock is the minute count modulo 1,440, and the day count is how many midnights were crossed. 22:30 plus 3 hours 45 minutes is 26 hours 15 minutes from the previous midnight, which is 02:15 one day later. 09:00 minus 2 hours is 07:00 on the same day.'
     ],
-    formula: 'Minutes from midnight = hour × 60 + minute\nGap = end − start, plus 1,440 if the end is earlier\nDecimal hours = minutes / 60\nLanding minutes = start ± duration\nLanding clock = landing minutes modulo 1,440\nDay shift = the number of midnights crossed',
+    formula: 'Minutes from midnight = hour × 60 + minute\nElapsed gap = end − start, plus 1,440 if the end is earlier\nNet minutes = elapsed gap − unpaid break minutes\nDecimal hours = net minutes / 60\nLanding minutes = start ± duration\nLanding clock = landing minutes modulo 1,440\nDay shift = the number of midnights crossed',
     formulaNotes: [
-      '09:15 is 555 minutes. 17:45 is 1,065 minutes. The difference is 510 minutes, which is 8 hours and 30 minutes. There is no break subtracted from that 510.',
+      '09:15 is 555 minutes. 17:45 is 1,065 minutes. The difference is 510 minutes, which is 8 hours and 30 minutes. With the break set to zero, all 510 minutes are included.',
       'A 24-hour duration added to 09:15 lands at 09:15 one day later. The clock looks unchanged. The day line is the part that moved. The date calculator is still the tool that names the calendar date.'
     ],
     examplesHeading: 'Worked hours examples',
@@ -49,7 +49,7 @@ export const nov13ToolsA = {
     },
     limitsHeading: 'What this hours calculator leaves out',
     limits: [
-      'There is no unpaid break. A 09:00 to 17:30 shift with a 30-minute lunch is the time-card calculator, and that page stays inside one day. Putting the break into this gap would overstate the worked time.',
+      'Break minutes must be a whole nonnegative number no greater than the elapsed gap. For a 09:00 to 17:30 shift with a 30-minute break, the net time is 8 hours. This is a wall-clock duration estimate; it does not determine whether a break is legally unpaid.',
       'There is no pay rate, no overtime threshold, and no time zone. 09:15 in New York and 09:15 in London are the same clock on this page. Moving a clock between zones is the time-zone converter.',
       'The page does not know a calendar date, a daylight-saving change, or a leap second. Adding 24 hours lands on the same clock one day later even on the night the civil clocks repeat or skip an hour.',
       'Seconds are not a field. A start and end in the same minute is 0 hours 0 minutes. An end that is exactly the start is a zero gap, not a 24-hour day, unless you meant the next day and say so by using add mode with 24 hours.'
@@ -59,7 +59,8 @@ export const nov13ToolsA = {
       { q: 'How many hours are there from 09:15 to 17:45?', a: '8 hours 30 minutes, which is 510 minutes and 8.5000 decimal hours. The end is later on the same day, so midnight is not added.' },
       { q: 'How does the hours calculator handle a shift that ends after midnight?', a: 'If the end clock is earlier than the start, the end is treated as the next day. 22:00 to 06:30 is 8 hours 30 minutes. The time-card page does not make that assumption.' },
       { q: 'What time is 22:30 plus 3 hours and 45 minutes?', a: '02:15 on the next day. Subtracting 2 hours from 09:00 lands at 07:00 on the same day. The day line under the headline says which of those happened.' },
-      { q: 'Why is this not the time-card hours calculator?', a: 'The time card is a same-day start, end, and unpaid break, aimed at a shift. This page measures a gap that may cross midnight, or it moves a clock by a duration. Neither page multiplies by an hourly wage.' },
+      { q: 'Why is this not the time-card hours calculator?', a: 'The time card is a same-day start, end, and unpaid break, aimed at a shift. This page also accepts 12-hour AM/PM inputs, a gap that crosses midnight with an optional break, or movement of a clock by a duration. Neither page multiplies by an hourly wage.' },
+      { q: 'How many hours is 9 AM to 5:30 PM with a 30-minute break?', a: 'The elapsed span is 8 hours 30 minutes. Subtract the 30-minute break to get 8 hours, or 480 minutes, 08:00 and 8.0000 decimal hours. Select the 12-hour clock, choose AM for the start and PM for the end, and enter 30 break minutes.' },
       { q: 'Can I add days as well as hours?', a: 'Type the days as hours. Two days is 48 duration hours. The landing clock repeats every 24 hours, and the day count says how far you moved. Naming the calendar date is the add-days calculator.' }
     ],
     relatedLinks: [

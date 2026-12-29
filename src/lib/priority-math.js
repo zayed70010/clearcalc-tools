@@ -45,7 +45,27 @@ function salesTaxRate(preset, typedRate) {
 export function calculateSalesTax(v) {
   const amount = nonNegativeCents(v.amount, 'amount');
   const mode = Number(v.mode);
-  if (mode !== 1 && mode !== 2) throw new Error('Choose whether the amount is before tax or already includes tax');
+  if (mode === 3) {
+    const total = nonNegativeCents(v.totalamount, 'tax-inclusive total');
+    if (!Number.isSafeInteger(amount) || !Number.isSafeInteger(total)) throw new Error('Enter amounts within the supported cent precision');
+    if (amount <= 0) throw new Error('Enter a pre-tax price above zero to find the rate');
+    if (total < amount) throw new Error('The tax-inclusive total must not be smaller than the pre-tax price');
+    const tax = total - amount;
+    const observed = tax / amount * 100;
+    const shown = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }).format(observed);
+    return {
+      headline: `${shown}% observed tax rate`,
+      details: [
+        `Sales tax: ${usdCents(tax)}`,
+        `Price before tax: ${usdCents(amount)}`,
+        `Tax-inclusive total: ${usdCents(total)}`,
+        `Rate from the receipt: (${usdCents(tax)} ÷ ${usdCents(amount)}) × 100 = ${shown}%.`,
+        'This is the observed rate on the rounded receipt amounts, not a lookup of the legal local tax rate. Cent rounding, exempt items, discounts, fees, or tips can change the observed percentage.',
+        'The statewide menu and typed rate are ignored in this mode. Compare a taxable subtotal and its total including tax only.'
+      ]
+    };
+  }
+  if (mode !== 1 && mode !== 2) throw new Error('Choose add tax, remove tax, or find the rate from a receipt');
   const { rate, note } = salesTaxRate(String(v.preset), v.rate);
   if (mode === 1) {
     const tax = Math.round(amount * rate / 100);

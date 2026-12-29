@@ -69,22 +69,28 @@ function bracketTaxCents(incomeCents, brackets) {
 
 function hoursBetween(v) {
   const mode = choice(v.mode, [1, 2, 3], 'Choose elapsed time, add a duration, or subtract a duration');
-  const startHour = whole(v.starthour, 0, 23, 'start hour');
-  const startMinute = whole(v.startminute, 0, 59, 'start minute');
-  const start = startHour * 60 + startMinute;
+  const clockFormat = choice(v.clockformat ?? 24, [12, 24], 'Choose a 12-hour or 24-hour clock');
+  const asMinutes = (hour, minute, period, label) => {
+    const h = clockFormat === 12 ? whole(hour, 1, 12, `${label} hour`) : whole(hour, 0, 23, `${label} hour`);
+    const m = whole(minute, 0, 59, `${label} minute`);
+    const normalized = clockFormat === 12 ? h % 12 + (choice(period, [1, 2], `Choose AM or PM for the ${label}`) === 2 ? 12 : 0) : h;
+    return normalized * 60 + m;
+  };
+  const start = asMinutes(v.starthour, v.startminute, v.startperiod, 'start');
   if (mode === 1) {
-    const endHour = whole(v.endhour, 0, 23, 'end hour');
-    const endMinute = whole(v.endminute, 0, 59, 'end minute');
-    let end = endHour * 60 + endMinute;
+    let end = asMinutes(v.endhour, v.endminute, v.endperiod, 'end');
     let nextDay = false;
     if (end < start) {
       end += 24 * 60;
       nextDay = true;
     }
-    const minutes = end - start;
+    const gross = end - start;
+    const breakMinutes = whole(v.breakminutes ?? 0, 0, 1439, 'unpaid break in minutes');
+    if (breakMinutes > gross) throw new Error('The unpaid break cannot be longer than the elapsed time');
+    const minutes = gross - breakMinutes;
     return clockResult(minutes, nextDay
       ? 'The end time is earlier than the start, so the span crosses midnight and the end is on the next day.'
-      : 'Both times are on the same day. A night shift that ends after midnight needs an end time earlier than the start, and this page then adds 24 hours.');
+      : 'Both times are on the same day. A night shift that ends after midnight needs an end time earlier than the start, and this page then adds 24 hours.', gross, breakMinutes);
   }
   const addHours = whole(v.addhours, 0, 1000, 'duration in hours');
   const addMinutes = whole(v.addminutes, 0, 59, 'duration in minutes');
@@ -102,17 +108,17 @@ function hoursBetween(v) {
           ? `The result is ${dayShift} days later.`
           : `The result is ${Math.abs(dayShift)} days earlier.`;
   return {
-    headline: formatClock(clock),
+    headline: formatClock(clock, clockFormat),
     details: [
-      `Start: ${formatClock(start)}`,
+      `Start: ${formatClock(start, clockFormat)}`,
       `Duration ${mode === 3 ? 'subtracted' : 'added'}: ${addHours} hours ${addMinutes} minutes`,
       dayNote,
-      'This is a clock. It does not subtract an unpaid break and it does not multiply by a wage. A same-day shift with a break is the time-card calculator.'
+      'This mode moves a clock by a duration and ignores break minutes. The hours-between-times mode can subtract a break; neither mode multiplies by a wage.'
     ]
   };
 }
 
-function clockResult(minutes, note) {
+function clockResult(minutes, note, gross, breakMinutes) {
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   return {
@@ -120,15 +126,18 @@ function clockResult(minutes, note) {
     details: [
       `Total minutes: ${minutes}`,
       `Decimal hours: ${fixed(minutes / 60, 4)}`,
+      `Net time (HH:MM): ${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}` ,
+      `Elapsed minutes: ${gross}; unpaid break: ${breakMinutes} minutes.`,
       note,
       'Adding or subtracting a duration is the other choice on the form. The result there is a clock time, not a length of time.'
     ]
   };
 }
 
-function formatClock(minutes) {
+function formatClock(minutes, clockFormat = 24) {
   const hour = Math.floor(minutes / 60);
   const minute = minutes % 60;
+  if (clockFormat === 12) return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
   return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 }
 

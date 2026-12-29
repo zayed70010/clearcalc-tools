@@ -14,6 +14,8 @@ export function getStaticPaths() {
 const { calculator } = Astro.props;
 const content = calculatorContent[calculator.slug];
 const isSalesTax = calculator.slug === 'sales-tax-calculator';
+const isHours = calculator.slug === 'hours-calculator';
+const initialHidden = (name) => (isSalesTax && name === 'totalamount') || (isHours && ['startperiod','endperiod','addhours','addminutes'].includes(name));
 if (!content) throw new Error(`Missing page content for ${calculator.slug}`);
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -70,21 +72,22 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
     <form class="calculator" data-slug={calculator.slug}>
       <div class="form-heading"><span class="calc-icon">{calculator.icon}</span><h2>Enter your details</h2></div>
       {calculator.fields.map(([name, label, type, value, suffix, fieldOptions]) => (
-        <label>
-          {label}
+        <label data-field={isSalesTax || isHours ? name : undefined} hidden={initialHidden(name)} style={initialHidden(name) ? 'display:none' : undefined}>
+          {isSalesTax || isHours ? <span data-field-label>{label}</span> : label}
           <div class="input-wrap">
             {type === 'select' ? (
-              <select name={name} aria-describedby={isSalesTax && name === 'preset' ? 'sales-tax-rate-note' : undefined}>
+              <select name={name} disabled={initialHidden(name)} aria-describedby={isSalesTax && name === 'preset' ? 'sales-tax-rate-note' : undefined}>
                 {(fieldOptions || calculator.options).map(([optionValue, optionLabel]) => <option value={optionValue} selected={String(optionValue) === String(value)}>{optionLabel}</option>)}
               </select>
             ) : (
-              <input name={name} type={type} value={value} required={value !== ''} step={type === 'number' ? 'any' : undefined} />
+              <input name={name} type={type} value={value} disabled={initialHidden(name)} required={value !== '' && !initialHidden(name) && !(isHours && name === 'breakminutes')} step={type === 'number' ? 'any' : undefined} />
             )}
             {suffix && <span>{suffix}</span>}
           </div>
         </label>
       ))}
       {isSalesTax && <p class="category-note" id="sales-tax-rate-note">State presets use statewide rates only. If your receipt includes city or county tax, choose “Use the percent I type” and enter the combined rate.</p>}
+      {isHours && <p class="category-note" id="hours-clock-note">Use 00–23 in 24-hour mode. In 12-hour mode choose AM or PM. For an overnight span, enter the actual earlier end clock. A break is optional.</p>}
       <button class="button" type="submit">Calculate</button>
     </form>
     <aside class="result" aria-live="polite">
@@ -216,13 +219,16 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
         releaseCalculation(calcState, ticket);
       }
     };
-    if (form?.dataset.slug === 'sales-tax-calculator') {
-      const preset = form.querySelector('select[name="preset"]');
-      const rate = form.querySelector('input[name="rate"]');
-      const syncRate = () => {
-        const useTypedRate = preset.value === 'custom';
-        rate.disabled = !useTypedRate;
-        rate.required = useTypedRate;
+    if (['sales-tax-calculator', 'hours-calculator'].includes(form?.dataset.slug)) {
+      const field = (name) => form.querySelector(`[name="${name}"]`);
+      const label = (name) => form.querySelector(`[data-field="${name}"]`);
+      const setLabel = (name, text) => { label(name).querySelector('[data-field-label]').textContent = text; };
+      const showField = (name, show, optional = false) => {
+        const control = field(name);
+        label(name).hidden = !show;
+        label(name).style.display = show ? '' : 'none';
+        control.disabled = !show;
+        if (control.tagName === 'INPUT') control.required = show && !optional;
       };
       const markResultStale = () => {
         if (calcState.calculation === 0) return;
@@ -234,11 +240,61 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
           write(['Select Calculate to update your result.']);
         }
       };
-      const onEdit = () => {
-        syncRate();
-        markResultStale();
+      let previousClockFormat = 24;
+      const syncSales = () => {
+        const mode = field('mode').value;
+        const findingRate = mode === '3';
+        showField('totalamount', findingRate);
+        showField('preset', !findingRate);
+        showField('rate', !findingRate);
+        if (!findingRate) {
+          const useTypedRate = field('preset').value === 'custom';
+          field('rate').disabled = !useTypedRate;
+          field('rate').required = useTypedRate;
+        }
+        setLabel('amount', mode === '2' ? 'Tax-inclusive total' : 'Price before tax');
+        document.querySelector('#sales-tax-rate-note').textContent = findingRate
+          ? 'Enter the taxable subtotal and its total including tax only. The inferred percentage is an observed receipt rate, not a local-rate lookup.'
+          : 'State presets use statewide rates only. If your receipt includes city or county tax, choose “Use the percent I type” and enter the combined rate.';
       };
-      syncRate();
+      const syncHours = () => {
+        const format = Number(field('clockformat').value);
+        const twelve = format === 12;
+        if (format !== previousClockFormat) {
+          for (const prefix of ['start','end']) {
+            const hour = field(`${prefix}hour`);
+            const period = field(`${prefix}period`);
+            const h = Number(hour.value);
+            if (hour.value === '' || !Number.isInteger(h)) { hour.value = ''; continue; }
+            if (twelve && h >= 0 && h <= 23) {
+              period.value = h >= 12 ? '2' : '1';
+              hour.value = String(h % 12 || 12);
+            } else if (!twelve && h >= 1 && h <= 12) {
+              hour.value = String(h % 12 + (period.value === '2' ? 12 : 0));
+            } else hour.value = '';
+          }
+          previousClockFormat = format;
+        }
+        const gap = field('mode').value === '1';
+        for (const prefix of ['start','end']) {
+          field(`${prefix}hour`).min = twelve ? '1' : '0';
+          field(`${prefix}hour`).max = twelve ? '12' : '23';
+          setLabel(`${prefix}hour`, `${prefix === 'start' ? 'Start' : 'End'} hour (${twelve ? '1–12' : '00–23'})`);
+        }
+        showField('startperiod', twelve);
+        showField('endhour', gap);
+        showField('endminute', gap);
+        showField('endperiod', gap && twelve);
+        showField('breakminutes', gap, true);
+        showField('addhours', !gap);
+        showField('addminutes', !gap);
+        document.querySelector('#hours-clock-note').textContent = gap
+          ? 'For an overnight span, enter the actual earlier end clock. A break is optional; equal start and end is zero, not 24 hours.'
+          : 'Enter a duration and the result will show the landing clock and day shift. Break minutes do not apply to this mode.';
+      };
+      const sync = form.dataset.slug === 'sales-tax-calculator' ? syncSales : syncHours;
+      const onEdit = () => { sync(); markResultStale(); };
+      sync();
       form.addEventListener('input', onEdit);
       form.addEventListener('change', onEdit);
     }
