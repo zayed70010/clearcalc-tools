@@ -15,5 +15,7 @@ export const sitemapLastmods = Object.freeze({
   '/calculators/us-business-days-calculator/': '2026-12-24',
   '/calculators/business-loan-calculator/': '2026-12-29',
   '/calculators/p-value-calculator/': '2026-12-29',
-  '/calculators/z-score-calculator/': '2026-12-29'
+  '/calculators/z-score-calculator/': '2026-12-29',
+  '/calculators/sales-tax-calculator/': '2026-12-29',
+  '/calculators/hours-calculator/': '2026-12-29'
 });
