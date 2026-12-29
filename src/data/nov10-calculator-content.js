@@ -606,10 +606,10 @@ export const nov10CalculatorContent = {
       'Leap days are real dates. Adding 365 days to 1 January 2024 lands on 31 December 2024, not 1 January 2025, because 2024 contains 29 February. Adding 365 days to 1 January 2026 lands on 1 January 2027, because 2026 has 365 days and the start is not counted as one of the 365 steps in a way that skips the anniversary. The result for 1 January plus 365 in a non-leap year is the next 1 January only when the year you leave has 365 days. The 2024 example is the one that shows the leap day eating one of the 365 steps.'
     ],
     steps: [
-      'Enter the start date. The sample is 2026-01-01.',
-      'Enter the number of days to add. Use a negative number to subtract. The sample is 90. The allowed range is −36500 to 36500, about a century either way.',
+      'Enter the start date, or choose Today to fill the date in your device’s local calendar. The sample is 2026-01-01.',
+      'Enter the number of days to add. Use a negative number to subtract, Reverse sign to change direction, or choose one of the forward/backward day presets. The sample is 90. The allowed range is −36500 to 36500, about a century either way.',
       'The count has to be a whole number. A fraction of a day is rejected because the fields are dates, not times.',
-      'Press Calculate. The headline is the resulting calendar date. The start, the count, and the elapsed-day check are underneath.'
+      'Press Calculate. The headline is the resulting calendar date. The start, signed count, elapsed-day check, and weekday of the result are underneath.'
     ],
     howHeading: 'How days are added on the civil calendar',
     howItWorks: [
@@ -621,7 +621,7 @@ export const nov10CalculatorContent = {
     formula: 'Result = start date + N calendar days\nN is an integer from −36500 to 36500\nThe start date is day zero\nElapsed days from the start to the result = N\nFebruary 29 is included when the calendar has that date\nWeekends and holidays are not removed',
     formulaNotes: [
       'Adding 365 to 1 January 2024 gives 31 December 2024 because the leap day is one of the 365 days. Adding 366 to 1 January 2024 gives 1 January 2025. In 2026, adding 365 to 1 January gives 1 January 2027.',
-      'The result is a civil date in the proleptic Gregorian calendar used by the runtime. Historical calendar reforms are not applied. A time of day is not an input, so the result does not depend on a time zone.'
+      'The calculation uses the proleptic Gregorian calendar as civil calendar dates from year 0001 to 9999, without local time-zone or daylight-saving shifts. Historical calendar reforms are not applied. Today uses your device’s local date, but the same start date and signed day count give the same result in every time zone.'
     ],
     examplesHeading: 'Worked add-days examples',
     examples: [
@@ -662,8 +662,8 @@ export const nov10CalculatorContent = {
     limitsHeading: 'What adding calendar days does not count',
     limits: [
       'Working days, business days, and bank holidays are not removed. Ninety days from a Thursday is not 90 weekdays later. Use the UK working-days calculator or the US or Canada business-days calculator when weekends should drop out.',
-      'The count is whole days. Hours and minutes belong on the time-card page, which does not cross midnight. This page will not accept 1.5 days.',
-      'The range stops at 36,500 days, about a century. Dates outside that window are rejected rather than wrapped. A date that is not a real calendar day, such as 31 April, is rejected.',
+      'The count is whole days. For clock-time arithmetic, use the hours calculator. This page will not accept 1.5 days.',
+      'The signed count is limited to 36,500 days, about a century in either direction. Start and result dates must be within years 0001–9999. A date that is not a real calendar day, such as 31 April, is rejected.',
       'A legal deadline sometimes says “within 14 days” and means something inclusive, exclusive, or tied to a business day. This page performs the arithmetic you type. It does not interpret a statute. The days-between page has the same limit.'
     ],
     disclaimer: 'This date is calendar arithmetic, not a legal deadline. Confirm which days a contract or a filing rule actually counts.',
