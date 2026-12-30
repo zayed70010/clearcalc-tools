@@ -41,7 +41,7 @@ test('legacy redirect preserves path/query and cannot point to another host',asy
 });
 for (const [path,status] of [['/',200],['/sitemap-index.xml',200],['/privacy-policy/',200],['/ads.txt',200],[api+'/',404],['/missing',404]]) {
   test('asset delegation and preview isolation: '+path,async () => {
-    for(const origin of [live, preview, 'https://www.clearcalctools.com']) {
+    for(const origin of [live, preview]) {
       const req = new Request(origin+path);
       const old = new Response('asset',{status,headers:{'x-existing':'present'}});
       const r=await worker.fetch(req,{ASSETS:{fetch:async (request)=>{

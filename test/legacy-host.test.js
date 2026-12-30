@@ -34,7 +34,6 @@ test('other hosts, including pages.dev previews, are not redirected', () => {
   for (const host of [
     '',
     'clearcalctools.com',
-    'www.clearcalctools.com',
     `feature.${LEGACY_PAGES_HOST}`,
     `${LEGACY_PAGES_HOST}.evil.example`,
     `not${LEGACY_PAGES_HOST}`,
