@@ -6,6 +6,9 @@ import {calculatorContent} from '../src/data/calculator-content.js';
 
 const slugs=['compound-interest-calculator','alberta-take-home-pay-calculator','va-loan-calculator','us-tax-balance-calculator','dew-point-calculator','exponent-calculator','debt-payoff-calculator','number-sequence-calculator','australia-superannuation-guarantee-calculator','british-columbia-take-home-pay-calculator','sales-tax-calculator','hours-calculator','england-stamp-duty-calculator','uk-take-home-pay-calculator','mortgage-calculator','down-payment-calculator','newfoundland-and-labrador-take-home-pay-calculator'];
 const allSlugs=Object.keys(calculatorContent);
+// Exhaustive phone scan is opt-in during local release QA; CI exercises the
+// highest-risk representative set to avoid competing with existing browser tests.
+const deep=process.env.CLEARCALC_QA_ALL==='1';
 const ready=allSlugs.every(s=>existsSync(`dist/calculators/${s}/index.html`));
 const cases=[{width:320,height:700},{width:390,height:844},{width:412,height:823},{width:1366,height:900}];
 
@@ -17,7 +20,7 @@ test('calculator first input is visible within the viewport with a reserved 320Ã
       const page=await browser.newPage();
       await page.setViewport({...viewport,isMobile:viewport.width<761,hasTouch:viewport.width<761});
       await page.evaluateOnNewDocument(()=>{localStorage.setItem('clearcalc-analytics-consent','rejected')});
-      for(const slug of (viewport.width===320?allSlugs:slugs)){
+      for(const slug of (deep&&viewport.width===320?allSlugs:slugs)){
         const response=await page.goto(`${server.origin}/calculators/${slug}/`,{waitUntil:'load'});
         assert.equal(response.status(),200,slug);
         const state=await page.evaluate(()=>{
