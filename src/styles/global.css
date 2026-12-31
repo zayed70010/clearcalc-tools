@@ -76,3 +76,15 @@ html.analytics-consent-known #analytics-consent{display:none !important}
 /* Technical function names (e.g. encodeURIComponent) must not widen a phone's
    layout. Reference tables and formula blocks retain their own scrolling. */
 .calculator-hero h1,.calculator-workspace ~ .article :is(h2,h3,p,li),.calculator-workspace #result-headline,.calculator-workspace #result-details{overflow-wrap:anywhere}
+@media(max-width:350px){
+  /* Leave room for different platform fonts on very small phone screens. */
+  .calculator-hero{padding-top:12px;padding-bottom:8px}
+  .calculator-hero h1{font-size:1.65rem;line-height:1.08}
+  .calculator-hero p{font-size:.95rem;line-height:1.36}
+  .calculator-workspace{padding-top:6px}
+  .calculator-workspace .calculator,.calculator-workspace .result{padding:16px}
+  .calculator-workspace .form-heading .calc-icon{width:36px;height:36px}
+  .calculator-workspace .form-heading h2{margin:.25em 0}
+  .calculator-workspace .calculator label{margin:12px 0}
+  .calculator-workspace .input-wrap input,.calculator-workspace .input-wrap select{padding:11px}
+}
