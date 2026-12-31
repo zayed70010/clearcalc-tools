@@ -6,6 +6,7 @@ import { calculators } from '../../data/calculators.js';
 import { calculatorContent } from '../../data/calculator-content.js';
 import { absoluteSiteUrl } from '../../data/site.js';
 import { clusterFor } from '../../data/clusters.js';
+import { splitCalculatorDescription } from '../../lib/calculator-description.js';
 
 export function getStaticPaths() {
   return calculators.map((calculator) => ({ params: { slug: calculator.slug }, props: { calculator } }));
@@ -17,6 +18,7 @@ const isSalesTax = calculator.slug === 'sales-tax-calculator';
 const isHours = calculator.slug === 'hours-calculator';
 const initialHidden = (name) => (isSalesTax && name === 'totalamount') || (isHours && ['startperiod','endperiod','addhours','addminutes'].includes(name));
 if (!content) throw new Error(`Missing page content for ${calculator.slug}`);
+const { lead, continuation } = splitCalculatorDescription(content.description);
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const cluster = clusterFor(calculator.slug);
@@ -61,14 +63,14 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
 ---
 <Layout title={content.title} description={content.description}>
   <script type="application/ld+json" set:html={jsonLd} />
-  <section class="tool-hero">
+  <section class="tool-hero calculator-hero">
     <nav class="tool-breadcrumb" aria-label="Breadcrumb"><a href={base}>All calculators</a>{cluster && <><span aria-hidden="true"> / </span><a href={clusterPath}>{cluster.title}</a></>}<span aria-hidden="true"> / </span><span aria-current="page">{calculator.title}</span></nav>
     <span class="category">{calculator.category}</span>
     <h1>{content.h1}</h1>
-    <p>{content.description}</p>
+    {lead && <p>{lead}</p>}
   </section>
   <AdsterraPreview position="top" />
-  <section class="tool-layout">
+  <section class="tool-layout calculator-workspace">
     <form class="calculator" data-slug={calculator.slug}>
       <div class="form-heading"><span class="calc-icon">{calculator.icon}</span><h2>Enter your details</h2></div>
       {calculator.fields.map(([name, label, type, value, suffix, fieldOptions]) => (
@@ -98,6 +100,7 @@ const jsonLd = JSON.stringify(schema).replaceAll('<', '\\u003c');
   </section>
   <AdsterraPreview position="bottom" />
   <article class="article">
+    {continuation && <p>{continuation}</p>}
     {content.intro.map((paragraph) => <p>{paragraph}</p>)}
     <h2>How to use this calculator</h2>
     <ol class="steps">{content.steps.map((step) => <li>{step}</li>)}</ol>
