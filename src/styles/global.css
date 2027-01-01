@@ -44,3 +44,47 @@ html.analytics-consent-known #analytics-consent{display:none !important}
 }
 
 .tool-breadcrumb{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.35rem;font-size:.88rem;color:var(--muted);margin:0 0 .65rem}.tool-breadcrumb a{color:var(--green);text-underline-offset:.2em}.tool-breadcrumb [aria-current=page]{overflow-wrap:anywhere}
+
+/* Calculator-first layout. Keep the same headings, description, links and both
+   ad placements; avoid a tall marketing-style hero before the first input.
+   Topic hubs and homepage retain their current layouts. */
+.calculator-hero{padding:32px 24px 18px}
+.calculator-hero h1{font-size:clamp(2rem,4.2vw,3.6rem);line-height:1.08;letter-spacing:-.05em;margin:.2em 0}
+.calculator-hero p{font-size:1.05rem;line-height:1.5;margin:.5rem auto 0}
+.calculator-hero + [data-adsterra-slot="top"]{margin-bottom:.5rem}
+.calculator-workspace{padding-top:10px}
+.calculator-workspace .form-heading h2{margin:.5em 0}
+@media(max-width:760px){
+  .calculator-hero{text-align:left;padding:20px 16px 14px}
+  .calculator-hero .tool-breadcrumb{justify-content:flex-start;gap:.22rem;font-size:.8rem;margin-bottom:.5rem}
+  .calculator-hero h1{font-size:clamp(1.7rem,6.6vw,2.4rem);line-height:1.12;letter-spacing:-.035em;margin:.25rem 0}
+  .calculator-hero p{font-size:1rem;line-height:1.45;margin:.45rem 0 0}
+  .calculator-hero + [data-adsterra-slot="top"]{margin-bottom:.25rem}
+  .calculator-workspace{padding:8px 16px 40px;gap:16px}
+  .calculator-workspace .calculator,.calculator-workspace .result{padding:18px}
+  .calculator-workspace .form-heading{gap:10px}
+  .calculator-workspace .form-heading h2{font-size:1.2rem}
+  .calculator-workspace .calculator label{margin:14px 0}
+}
+@media(max-width:480px){
+  /* The current-page crumb repeats the H1. Retain its accessible text and
+     schema, but reclaim the extra wrapped line at phone widths. */
+  .calculator-hero .tool-breadcrumb [aria-current=page]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .calculator-hero .tool-breadcrumb span[aria-hidden=true]:has(+ [aria-current=page]){display:none}
+  .calculator-hero{padding-top:16px;padding-bottom:12px}
+}
+/* Technical function names (e.g. encodeURIComponent) must not widen a phone's
+   layout. Reference tables and formula blocks retain their own scrolling. */
+.calculator-hero h1,.calculator-workspace ~ .article :is(h2,h3,p,li),.calculator-workspace #result-headline,.calculator-workspace #result-details{overflow-wrap:anywhere}
+@media(max-width:350px){
+  /* Leave room for different platform fonts on very small phone screens. */
+  .calculator-hero{padding-top:12px;padding-bottom:8px}
+  .calculator-hero h1{font-size:1.65rem;line-height:1.08}
+  .calculator-hero p{font-size:.95rem;line-height:1.36}
+  .calculator-workspace{padding-top:6px}
+  .calculator-workspace .calculator,.calculator-workspace .result{padding:16px}
+  .calculator-workspace .form-heading .calc-icon{width:36px;height:36px}
+  .calculator-workspace .form-heading h2{margin:.25em 0}
+  .calculator-workspace .calculator label{margin:12px 0}
+  .calculator-workspace .input-wrap input,.calculator-workspace .input-wrap select{padding:11px}
+}
