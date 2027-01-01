@@ -666,60 +666,57 @@ export const nov15RestContent = {
 
   'formula-weight-calculator': page({
     slug: 'formula-weight-calculator',
-    title: 'Formula Weight Calculator | ClearCalc',
+    title: 'Formula Weight & Molar Mass Calculator | ClearCalc',
     h1: 'Formula Weight Calculator',
-    description: 'H2O is 18.015 g/mol and Ca(OH)2 is 74.092 g/mol from a small element table. The table is limited to the symbols the page lists. The mass is a teaching mass.',
+    description: 'Calculate molar mass in g/mol, including parentheses and hydrates such as CuSO4·5H2O, with each element’s atom count, mass and percentage.',
     intro: [
-      'Formula weight here is the sum of conventional atomic weights in a formula you type. H2O is two hydrogens and one oxygen: 2 × 1.008 + 15.999 = 18.015 g/mol. The headline is 18.015 g/mol. Ca(OH)2 is one calcium, two oxygens, and two hydrogens: 40.078 + 2 × 15.999 + 2 × 1.008 = 74.092 g/mol. Parentheses multiply the group by the count that follows them.',
-      'The element table is limited. The symbols it accepts are H, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, Br, Ag, and I. NaCl uses sodium 22.990 and chlorine 35.45 and prints 58.44 g/mol. A symbol outside the table, including common metals that are not in that list, is rejected by name rather than replaced with a guessed mass.',
-      'The parser reads element symbols, digits, and parentheses. A two-letter symbol is a capital letter and a lowercase letter, as in Ca, Na, and Cl. Digits after a symbol or a closing parenthesis are the count. A missing count means 1. A dot for a hydrate, a charge, and a coefficient in front of the whole formula are not read. Writing 2H2O does not mean two water molecules. The leading 2 is taken as a symbol and rejected, because 2 is not in the element table.',
-      'The mass is a teaching mass from those conventional weights. A supplier’s assay can differ. The molarity page takes a grams-per-mole number you already have and divides grams by it. It does not parse H2O or Ca(OH)2 itself.'
+      'Calculate the molar mass of a chemical formula in grams per mole (g/mol). Enter H2O, Ca(OH)2, or a hydrate such as CuSO4·5H2O. The result shows the contribution of every element and its percentage of the total mass.',
+      'The calculator uses a limited table of 20 conventional atomic weights: H, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, Br, Ag and I. Unsupported symbols are rejected rather than guessed.',
+      'Use standard case-sensitive chemical symbols, positive whole-number counts, parentheses and a middle dot (·) for hydrates. Ordinary and Unicode subscript digits are accepted. A multiplier following the dot applies to the whole next group; a multiplier before the first formula is not accepted.'
     ],
     steps: [
-      'Type a formula with element symbols, digits, and parentheses. The sample is H2O.',
-      'Use a capital letter for a one-letter symbol and a capital plus a lowercase letter for a two-letter symbol. Ca(OH)2 is the calcium hydroxide pattern.',
-      'Press Calculate. The headline is g/mol, rounded to three decimal places for display.',
-      'If a symbol is rejected, it is outside the small table. The page will not look the symbol up elsewhere.'
+      'Enter a neutral formula in standard chemical notation. For example, copy CuSO4·5H2O or write CuSO₄·5H₂O.',
+      'Use capital letters and a lowercase second letter when required: CO contains carbon and oxygen, while Co is cobalt (not in this table).',
+      'Press Calculate to see the total and the mass and percentage of each element. Use the resulting g/mol in the molarity calculator if you need solution concentration.'
     ],
-    howHeading: 'How a formula is turned into grams per mole',
+    howHeading: 'How the molar mass is calculated',
     howItWorks: [
-      'The reader walks the text once. A capital letter starts a symbol, and a following lowercase letter is part of that symbol. The symbol is matched against the table in uppercase form, so the pair “Na” and the pair “NA” are not both stored, but the text you type must use the conventional capital-and-lowercase pattern. The stored masses include H 1.008, O 15.999, Ca 40.078, Na 22.990, and Cl 35.45.',
-      'A digit run after a symbol multiplies that atom. H2 is hydrogen times 2. A parenthesis starts a group, the group is summed, and the digits after the closing parenthesis multiply the group. In Ca(OH)2 the group OH is 15.999 + 1.008 = 17.007, times 2 is 34.014, plus calcium 40.078 is 74.092. Nested parentheses would multiply from the inside. An unclosed parenthesis is rejected.',
-      'Display rounding keeps three decimal places. H2O is already 18.015, and Ca(OH)2 is already 74.092, so the sample headlines match the sums. NaCl is 22.990 + 35.45 = 58.440, and three decimal places print 58.44. The underlying sum uses the table values as written, not a second set of more precise isotope masses.',
-      'Isotopes are not selected. Writing D for deuterium fails because D is not in the table. Charges such as Ca2+ fail because the plus sign is not a legal character. A hydrate written with a middle dot fails for the same reason. Expand the hydrate into atoms if you need a mass, or add the water mass yourself from a second H2O result.'
+      'Multiply each element’s atomic weight by its count and add the contributions. A count after closing parentheses applies to each atom inside the group. In Ca(OH)2 there is one calcium, two oxygen and two hydrogen atoms.',
+      'In CuSO4·5H2O, the five water units add ten hydrogen and five oxygen atoms to CuSO4, giving one copper, one sulfur, nine oxygen and ten hydrogen atoms. The mass of anhydrous CuSO4 is 159.602 g/mol; five water units add 90.075 g/mol.',
+      'The element’s percentage is its mass contribution divided by the total molar mass, times 100. Individual percentages are rounded to two decimals, so their displayed sum may differ slightly from 100%.'
     ],
-    formula: 'Formula weight = sum of table atomic weights × counts\nH2O = 2 × 1.008 + 15.999 = 18.015 g/mol\nCa(OH)2 = 40.078 + 2 × 15.999 + 2 × 1.008 = 74.092 g/mol\nSymbols: H, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, Br, Ag, I\nParentheses multiply a group. Dots, charges, and leading coefficients are not read.',
+    formula: 'Molar mass = Σ(atomic weight × count)\nCuSO4·5H2O = 63.546 + 32.06 + 9 × 15.999 + 10 × 1.008 = 249.677 g/mol\nMass percentage = element mass / total molar mass × 100',
     formulaNotes: [
-      'H2O prints 18.015 g/mol. Ca(OH)2 prints 74.092 g/mol. The hydroxide group is oxygen plus hydrogen, and the 2 outside the parentheses multiplies both of those atoms.',
-      'NaCl prints 58.44 g/mol from 22.990 + 35.45. A symbol that is not in the twenty-symbol table stops the calculation and names the symbol.'
+      'The total is rounded to at most three decimal places. All contributions use the same stored weights; the display precision is not a claim about exact sample composition.'
     ],
     examplesHeading: 'Worked formula-weight examples',
     samples: [
-      { title: 'H2O', overrides: {}, blurb: 'Two hydrogens at 1.008 and one oxygen at 15.999. The sum is 18.015 g/mol. That figure is the molar mass the molarity sample divides into 18.015 g.' },
-      { title: 'Ca(OH)2', overrides: { formula: 'Ca(OH)2' }, blurb: 'Calcium is 40.078. The group in parentheses is one oxygen and one hydrogen, and the subscript 2 doubles it. The headline is 74.092 g/mol.' },
-      { title: 'NaCl', overrides: { formula: 'NaCl' }, blurb: 'Sodium is 22.990 and chlorine is 35.45. The sum is 58.44 g/mol at the page’s three decimal places. Both symbols are two-letter entries in the limited table.' }
+      { title: 'H2O', overrides: {}, blurb: 'Two hydrogen atoms at 1.008 and one oxygen at 15.999 give 18.015 g/mol.' },
+      { title: 'Ca(OH)2', overrides: { formula: 'Ca(OH)2' }, blurb: 'The subscript 2 doubles both atoms in the parentheses. Calcium contributes 40.078 g/mol, oxygen 31.998 and hydrogen 2.016.' },
+      { title: 'NaCl', overrides: { formula: 'NaCl' }, blurb: 'Sodium contributes 22.990 and chlorine 35.45 g/mol.' },
+      { title: 'CuSO4·5H2O', overrides: { formula: 'CuSO4·5H2O' }, blurb: 'Copper sulfate pentahydrate includes five water units per formula unit. The water contribution is 90.075 g/mol.' }
     ],
     table: {
-      heading: 'Formula weights from the small element table',
-      caption: 'Each headline is this calculator. Masses are the conventional atomic weights stored for those symbols.',
+      heading: 'Molar masses of example formulas',
+      caption: 'Values calculated using the same conventional weights and rounded as displayed.',
       headers: ['Formula', 'g/mol']
     },
     limitsHeading: 'What the formula reader does not include',
     limits: [
-      'The element table is limited to H, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, Br, Ag, and I. Any other symbol is rejected.',
-      'Hydrates written with a dot, ionic charges, and a coefficient in front of the formula are not read. Ca(OH)2 is calcium, two oxygen, and two hydrogen, which the parentheses can express.',
-      'Isotopes are not in the table. The masses are conventional atomic weights for a teaching sum. A supplier’s assay can differ.',
-      'The page does not divide the mass into a solution. Molarity starts after you already know grams per mole. 18.015 g at 18.015 g/mol in 0.5 L is 2 mol/L on that page.'
+      'Only the 20 listed elements are supported. The parser is case-sensitive and accepts positive integer counts. Each element count is limited to one million and the formula to 256 characters.',
+      'Use the middle dot (·) for hydrates, not an ordinary period, which could be ambiguous with decimal notation. Ionic charges, isotopes, fractional counts, square brackets and leading whole-formula coefficients are not supported.',
+      'These conventional weights are approximate values appropriate for teaching calculations, not a measured assay or isotope-specific mass. Use the supplier’s stated composition when precision is important.'
     ],
-    disclaimer: 'This sums a limited table of conventional atomic weights. It is a teaching mass. A supplier’s assay can differ, and unknown symbols are rejected.',
+    disclaimer: 'Approximate conventional molar mass from a limited element table; not a substitute for an actual sample assay.',
     faqs: [
-      { q: 'What formula weight does H2O have on this page?', a: '18.015 g/mol. Hydrogen is 1.008 and oxygen is 15.999, so 2 × 1.008 + 15.999 = 18.015. The molarity sample uses that same 18.015 g/mol.' },
-      { q: 'What is the formula weight of Ca(OH)2?', a: '74.092 g/mol. Calcium is 40.078. Each OH is 15.999 + 1.008, and the subscript 2 after the parenthesis doubles the group: 40.078 + 2 × 17.007 = 74.092.' },
-      { q: 'Which elements can the formula weight calculator read?', a: 'H, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, Br, Ag, and I. The table is limited. A symbol outside it is rejected. NaCl, which uses two of those symbols, is 58.44 g/mol.' },
-      { q: 'Can the formula box read a hydrate or a charge?', a: 'No. Dots and plus or minus signs are not accepted. Parentheses and digits are. Expand a hydrate by adding the water atoms yourself, or add a separate H2O mass of 18.015 g/mol.' }
+      { q: 'What is the molar mass of H2O and Ca(OH)2?', a: 'H2O is 18.015 g/mol and Ca(OH)2 is 74.092 g/mol with the weights used here.' },
+      { q: 'How do I enter a hydrate?', a: 'Use a middle dot followed by the number of water units, for example CuSO4·5H2O. That formula gives 249.677 g/mol with the stored weights.' },
+      { q: 'Why are CO and Co different?', a: 'CO is carbon plus oxygen. Co is the chemical symbol for cobalt, which is not supported by this limited element table.' },
+      { q: 'What do the mass percentages mean?', a: 'Each percentage is the fraction of total molar mass contributed by the named element, rounded to two decimal places. The count is the number of its atoms in the expanded formula.' }
     ],
+    sources: [{ label: 'CIAAW: Abridged Standard Atomic Weights (2024)', href: 'https://ciaaw.org/abridged-atomic-weights.htm', note: 'Reference for the conventional weights; the calculator retains its previous silver value of 107.868 rather than the abridged 107.87.' }],
     relatedLinks: [
-      { slug: 'molarity-calculator', label: 'Molarity calculator', note: 'Moles per litre of solution. 18.015 g at 18.015 g/mol in 0.5 L is 2 mol/L. Type the formula weight there. That page does not parse a formula.' }
+      { slug: 'molarity-calculator', label: 'Molarity calculator', note: 'Use the calculated grams per mole to convert solute mass into molarity. That page does not parse a formula.' }
     ]
   }),
 
