@@ -39,6 +39,7 @@ export function nov15Page(spec) {
     limitsHeading: spec.limitsHeading,
     limits: spec.limits,
     disclaimer: spec.disclaimer,
+    sources: spec.sources,
     faqs: spec.faqs,
     relatedLinks: spec.relatedLinks
   };

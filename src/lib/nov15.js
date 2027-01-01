@@ -1043,53 +1043,75 @@ function molarity(v) {
   ]);
 }
 
-const ATOMS = {
-  H: 1.008, C: 12.011, N: 14.007, O: 15.999, F: 18.998, NA: 22.990, MG: 24.305, AL: 26.982, SI: 28.085, P: 30.974, S: 32.06, CL: 35.45, K: 39.098, CA: 40.078, FE: 55.845, CU: 63.546, ZN: 65.38, BR: 79.904, AG: 107.868, I: 126.90
-};
+// Preserve the existing 20-symbol conventional weights (Ag uses 107.868,
+// a rounded value from the standard rather than the 2024 abridged 107.87).
+const ATOMS = Object.freeze({
+  H: 1.008, C: 12.011, N: 14.007, O: 15.999, F: 18.998, Na: 22.990, Mg: 24.305, Al: 26.982, Si: 28.085, P: 30.974, S: 32.06, Cl: 35.45, K: 39.098, Ca: 40.078, Fe: 55.845, Cu: 63.546, Zn: 65.38, Br: 79.904, Ag: 107.868, I: 126.90
+});
 
 function formulaWeight(v) {
   const raw = String(v.formula ?? '').trim();
-  if (!/^[A-Za-z0-9()]+$/.test(raw)) throw new Error('Use element symbols, digits, and parentheses only');
-  function parse(text) {
+  const text = raw.replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (digit) => String('₀₁₂₃₄₅₆₇₈₉'.indexOf(digit)));
+  if (!text || text.length > 256 || !/^[A-Za-z0-9()·]+$/.test(text)) {
+    throw new Error('Use up to 256 characters: element symbols, integer counts, parentheses and the hydrate middle dot (·)');
+  }
+  const segments = text.split('·');
+  const total = new Map();
+  const limit = 1_000_000;
+  function checked(n) {
+    if (!Number.isSafeInteger(n) || n < 1 || n > limit) {
+      throw new Error('Counts must be positive integers, with at most 1 million atoms of each element');
+    }
+    return n;
+  }
+  function add(target, source, multiplier = 1) {
+    for (const [symbol, count] of source) {
+      target.set(symbol, checked((target.get(symbol) ?? 0) + checked(count * multiplier)));
+    }
+  }
+  for (const [index, segment] of segments.entries()) {
     let i = 0;
+    function readCount() {
+      const match = /^\d+/.exec(segment.slice(i));
+      if (!match) return 1;
+      i += match[0].length;
+      return checked(Number(match[0]));
+    }
     function readGroup() {
-      let total = 0;
-      while (i < text.length && text[i] !== ')') {
-        if (text[i] === '(') {
-          i += 1;
-          const inner = readGroup();
-          if (text[i] !== ')') throw new Error('A parenthesis is not closed');
-          i += 1;
-          total += inner * readCount();
+      const counts = new Map();
+      while (i < segment.length && segment[i] !== ')') {
+        if (segment[i] === '(') {
+          i++;
+          const group = readGroup();
+          if (segment[i] !== ')') throw new Error('A parenthesis is not closed');
+          i++;
+          add(counts, group, readCount());
         } else {
-          const start = i;
-          i += 1;
-          if (i < text.length && /[a-z]/.test(text[i])) i += 1;
-          const symbol = text.slice(start, i).toUpperCase();
-          if (!ATOMS[symbol]) throw new Error(`${text.slice(start, i)} is not in the small element table on this page`);
-          total += ATOMS[symbol] * readCount();
+          const match = /^[A-Z][a-z]?/.exec(segment.slice(i));
+          if (!match) throw new Error('Use case-sensitive element symbols such as Na, Cl or H');
+          const symbol = match[0];
+          if (!Object.hasOwn(ATOMS, symbol)) throw new Error(symbol + ' is not in the small element table on this page');
+          i += symbol.length;
+          add(counts, new Map([[symbol, readCount()]]));
         }
       }
-      return total;
+      if (counts.size === 0) throw new Error('A formula or parenthesis group is empty');
+      return counts;
     }
-    function readCount() {
-      let digits = '';
-      while (i < text.length && /\d/.test(text[i])) {
-        digits += text[i];
-        i += 1;
-      }
-      return digits ? Number(digits) : 1;
-    }
-    const weight = readGroup();
-    if (i !== text.length) throw new Error('The formula could not be read to the end');
-    return weight;
+    // A multiplier is legal only for a hydrate segment following a middle dot.
+    const multiplier = index === 0 ? 1 : readCount();
+    const counts = readGroup();
+    if (i !== segment.length) throw new Error('An extra closing parenthesis was found');
+    add(total, counts, multiplier);
   }
-  const weight = parse(raw);
+  const rows = [...total].map(([symbol, count]) => ({ symbol, count, millimass: Math.round(ATOMS[symbol] * 1000) * count }));
+  const totalMillimass = rows.reduce((sum, row) => sum + row.millimass, 0);
+  const weight = totalMillimass / 1000;
   return result(`${loose(weight, 3)} g/mol`, [
-    `Formula ${raw}.`,
-    'Masses are the conventional atomic weights for the symbols in the table: H, C, N, O, F, Na, Mg, Al, Si, P, S, Cl, K, Ca, Fe, Cu, Zn, Br, Ag, and I.',
-    'Isotopes, hydrates written with a dot, and charges are not read. Ca(OH)2 is calcium, two oxygen, and two hydrogen.',
-    'This is a teaching mass. A supplier’s assay can differ.'
+    `Formula ${raw}. Element contributions (count × atomic weight = g/mol; percent of total):`,
+    ...rows.map(({ symbol, count, millimass }) => `${symbol}: ${loose(count, 0)} × ${loose(ATOMS[symbol], 3)} = ${loose(millimass / 1000, 3)} g/mol (${fixed(millimass / totalMillimass * 100, 2)}%).`),
+    'Uses a limited set of twenty conventional atomic weights. Percentages are rounded independently.',
+    'Neutral formulas, parentheses and middle-dot hydrate segments are supported; isotopes and ionic charges are not. Actual sample composition can differ.'
   ]);
 }
 
